@@ -9,6 +9,10 @@
       "destination": "/pulseiras/index.html"
     },
     {
+      "source": "/pulseiras/:m(42mm|4649mm|mini|pro|proultra)/",
+      "destination": "/pulseiras/index.html"
+    },
+    {
       "source": "/p/:c",
       "destination": "/api/pulseiras?c=:c"
     }
