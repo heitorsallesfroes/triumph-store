@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { supabase } from '../lib/supabase';
 import { fetchAllRows } from '../lib/resumoAnualCalc';
-import { calculateCardFee, getFeePercentageLabel } from '../lib/cardFees';
+import { calculateCardFee, getFeePercentageLabel, LINK_PIX, isLinkPix, applyLinkPixChoice } from '../lib/cardFees';
 import { getTodayInBrazil, getYesterdayInBrazil, getLastMonthRangeInBrazil } from '../lib/dateUtils';
 import { ShoppingBag, Plus, Trash2, Bike, Truck, ShoppingCart, Pencil, X } from 'lucide-react';
 import AutocompleteInput from '../components/AutocompleteInput';
@@ -179,6 +179,7 @@ export default function SmallSales() {
     if (field === 'method' && value !== 'credit_card' && value !== 'payment_link') {
       updated[index].installments = 0;
     }
+    updated[index] = applyLinkPixChoice(updated[index], field, value);
     setPaymentMethods(updated);
   };
 
@@ -208,6 +209,9 @@ export default function SmallSales() {
     if (sale.payment_method === 'credit_card' && sale.installments) {
       const brand = sale.card_brand === 'elo_amex' ? 'Elo/Amex' : 'Visa/MC';
       return `Crédito ${sale.installments}x (${brand})`;
+    }
+    if (isLinkPix(sale.payment_method, sale.card_brand)) {
+      return 'Link PIX';
     }
     if (sale.payment_method === 'payment_link' && sale.installments && sale.installments > 1) {
       return `Link ${sale.installments}x`;
@@ -469,6 +473,7 @@ export default function SmallSales() {
 
                   {isCard && (
                     <div className="flex gap-3 flex-wrap items-end">
+                      {!isLinkPix(pm.method, pm.card_brand) && (
                       <div className="flex-1 min-w-32">
                         <label className="block text-xs text-gray-400 mb-1">Bandeira</label>
                         <select
@@ -480,17 +485,19 @@ export default function SmallSales() {
                           <option value="elo_amex">Elo / Amex</option>
                         </select>
                       </div>
+                      )}
                       {isCredit && (
                         <div className="flex-1 min-w-40">
                           <label className="block text-xs text-gray-400 mb-1">Parcelas</label>
                           <select
-                            value={pm.installments}
-                            onChange={e => updatePaymentEntry(idx, 'installments', parseInt(e.target.value))}
+                            value={isLinkPix(pm.method, pm.card_brand) ? LINK_PIX : pm.installments}
+                            onChange={e => updatePaymentEntry(idx, 'installments', e.target.value === LINK_PIX ? LINK_PIX : parseInt(e.target.value))}
                             className="w-full bg-gray-700 text-white rounded-lg px-3 py-2 border border-gray-600 focus:border-orange-500 focus:outline-none text-sm"
                           >
+                            {pm.method === 'payment_link' && <option value={LINK_PIX}>PIX (0%)</option>}
                             {Array.from({ length: 12 }, (_, i) => i + 1).map(n => (
                               <option key={n} value={n}>
-                                {n}x — {getFeePercentageLabel(pm.method, pm.card_brand || 'visa_mastercard', n, formFeeDate)}
+                                {n}x — {getFeePercentageLabel(pm.method, isLinkPix(pm.method, pm.card_brand) ? 'visa_mastercard' : (pm.card_brand || 'visa_mastercard'), n, formFeeDate)}
                               </option>
                             ))}
                           </select>
@@ -720,7 +727,7 @@ export default function SmallSales() {
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                   <select
                     value={editDeliveryForm.payment_method}
-                    onChange={e => setEditDeliveryForm(f => ({ ...f, payment_method: e.target.value, installments: 1 }))}
+                    onChange={e => setEditDeliveryForm(f => ({ ...f, payment_method: e.target.value, installments: 1, card_brand: f.card_brand === LINK_PIX ? 'visa_mastercard' : f.card_brand }))}
                     className="w-full bg-gray-700 text-white rounded-lg px-3 py-2 border border-gray-600 focus:border-orange-500 focus:outline-none text-sm"
                   >
                     <option value="pix">PIX</option>
@@ -729,7 +736,7 @@ export default function SmallSales() {
                     <option value="credit_card">Crédito</option>
                     <option value="payment_link">Link de Pagamento</option>
                   </select>
-                  {editIsCard && (
+                  {editIsCard && !isLinkPix(editDeliveryForm.payment_method, editDeliveryForm.card_brand) && (
                     <select
                       value={editDeliveryForm.card_brand}
                       onChange={e => setEditDeliveryForm(f => ({ ...f, card_brand: e.target.value }))}
@@ -741,10 +748,16 @@ export default function SmallSales() {
                   )}
                   {editIsCredit && (
                     <select
-                      value={editDeliveryForm.installments}
-                      onChange={e => setEditDeliveryForm(f => ({ ...f, installments: parseInt(e.target.value) }))}
+                      value={isLinkPix(editDeliveryForm.payment_method, editDeliveryForm.card_brand) ? LINK_PIX : editDeliveryForm.installments}
+                      onChange={e => {
+                        const v = e.target.value;
+                        setEditDeliveryForm(f => v === LINK_PIX
+                          ? { ...f, card_brand: LINK_PIX, installments: 1 }
+                          : { ...f, installments: parseInt(v), card_brand: f.card_brand === LINK_PIX ? 'visa_mastercard' : f.card_brand });
+                      }}
                       className="w-full bg-gray-700 text-white rounded-lg px-3 py-2 border border-gray-600 focus:border-orange-500 focus:outline-none text-sm"
                     >
+                      {editDeliveryForm.payment_method === 'payment_link' && <option value={LINK_PIX}>PIX (0%)</option>}
                       {Array.from({ length: 12 }, (_, i) => i + 1).map(n => (
                         <option key={n} value={n}>{n}x</option>
                       ))}
