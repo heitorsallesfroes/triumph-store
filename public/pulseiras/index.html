@@ -1,10 +1,10 @@
 <!doctype html>
 <html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Escolha suas pulseiras | Triumph Store</title>
-<meta name="description" content="São 47 modelos. Toque nas pulseiras que você quer e envie pelo WhatsApp.">
+<meta name="description" content="Mais de 40 modelos. Toque nas pulseiras que você quer e envie pelo WhatsApp.">
 <meta property="og:type" content="website"><meta property="og:site_name" content="Triumph Store">
 <meta property="og:title" content="Escolha suas pulseiras | Triumph Store">
-<meta property="og:description" content="São 47 modelos. Toque nas que você quer e envie pelo WhatsApp.">
+<meta property="og:description" content="Mais de 40 modelos. Toque nas que você quer e envie pelo WhatsApp.">
 <meta property="og:url" content="https://triumph-store.vercel.app/pulseiras/">
 <meta property="og:image" content="https://triumph-store.vercel.app/pulseiras/capa.jpg">
 <meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:type" content="image/jpeg">
@@ -31,6 +31,10 @@ h1{font-family:'Bebas Neue',Poppins,sans-serif;font-weight:400;font-size:clamp(3
 h1 span{color:var(--or)}
 .lead{margin:0;color:#d6d6d6;font-size:15px}
 .lead b{color:var(--or)}
+.mod{margin:0 0 6px;color:#bdbdbd;font-size:13px}.mod b{color:#fff;font-weight:600}
+#troca{background:none;border:0;color:var(--or);font:600 13px Poppins,sans-serif;text-decoration:underline;cursor:pointer;padding:0 4px}
+.pk{display:block;width:100%;text-align:left;border:2px solid var(--line);background:var(--bg);color:var(--ink);border-radius:16px;padding:16px 18px;margin-bottom:10px;cursor:pointer;font:inherit}
+.pk:hover{border-color:var(--or)}.pk b{display:block;font-size:18px}.pk small{color:var(--mut);font-size:13px}
 nav{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line)}
 .chips{display:flex;gap:8px;overflow-x:auto;padding-block:12px;scrollbar-width:none}
 .chips::-webkit-scrollbar{display:none}
@@ -77,7 +81,11 @@ h2 em{font:500 13px Poppins,sans-serif;font-style:normal;color:var(--mut);letter
 .opt .t{flex:1}
 .opt .t b{display:block;font-size:16px}
 .opt .t small{color:var(--mut);font-size:13px}
-.opt .p{font-weight:700;font-size:16px;white-space:nowrap}
+.opt .p{font-weight:800;font-size:17px;white-space:nowrap;text-align:right;color:var(--ink)}
+.opt .p s{display:block;font-weight:500;font-size:12px;color:var(--mut)}
+.opt small{display:block}.opt .t small{color:#1f8f4e;font-weight:600}.opt.def .t small{color:var(--mut);font-weight:400}
+.flag{display:inline-block;background:#141414;color:var(--or);font-size:10px;font-weight:700;border-radius:6px;padding:2px 6px;margin-left:4px;vertical-align:2px}
+.sheet p b{color:var(--ink)}
 .next{display:block;width:100%;border:0;border-radius:16px;background:var(--or);color:#111;font:800 17px Poppins,sans-serif;padding:16px;margin-top:6px;cursor:pointer;min-height:56px}
 .sum{list-style:none;padding:0;margin:0 0 14px}
 .sum li{display:flex;align-items:center;gap:12px;padding:8px 0;border-bottom:1px solid var(--line)}
@@ -96,6 +104,7 @@ a.wa{display:flex;align-items:center;justify-content:center;gap:10px;background:
 <header><div class="wrap">
   <div class="brand"><svg viewBox="0 0 64 44" aria-hidden="true"><path d="M4 40 L2 10 L18 24 L32 4 L46 24 L62 10 L60 40 Z" fill="#F5A72C"/></svg>Triumph Store</div>
   <h1>Escolha suas <span>pulseiras</span></h1>
+  <p class="mod">Modelo: <b id="modelo"></b> <button id="troca" type="button">trocar</button></p>
   <p class="lead" id="lead">Toque em <b>2 pulseiras</b> para incluir no seu kit. Depois é só enviar.</p>
 </div></header>
 
@@ -109,13 +118,20 @@ a.wa{display:flex;align-items:center;justify-content:center;gap:10px;background:
   <button class="go" id="go" disabled>Continuar</button>
 </div></div>
 
+<div class="modal" id="pick" hidden><div class="sheet" role="dialog" aria-labelledby="pkt">
+  <h3 id="pkt">Qual é o seu <span>relógio?</span></h3>
+  <p>As pulseiras mudam de tamanho conforme o modelo.</p>
+  <button class="pk" data-m="mini"><b>Series 11 Mini 42mm</b><small>O modelo menor</small></button>
+  <button class="pk" data-m="pro"><b>Series 11 Pro 46mm ou Ultra 49mm</b><small>Os modelos maiores</small></button>
+</div></div>
+
 <div class="modal" id="up" hidden><div class="sheet" role="dialog" aria-labelledby="upt">
-  <h3 id="upt">Quer levar <span>mais alguma?</span></h3>
-  <p>Se quiser, dá para incluir pulseiras extras com desconto. Se não, é só continuar.</p>
+  <h3 id="upt">Pulseira extra <span>com desconto</span></h3>
+  <p>Só para quem está fechando o pedido agora. Fora do kit, cada pulseira sai a <b>R$ 35,00</b>.</p>
   <div class="ch" role="radiogroup">
     <button class="opt def" role="radio" aria-checked="true" data-x="0"><span class="rd"></span><span class="t"><b>Não, obrigado</b><small>Quero só as 2 do kit</small></span></button>
-    <button class="opt" role="radio" aria-checked="false" data-x="1"><span class="rd"></span><span class="t"><b>+1 pulseira</b><small>Avulsa sai a R$ 35,00</small></span><span class="p">R$ 29,90</span></button>
-    <button class="opt" role="radio" aria-checked="false" data-x="2"><span class="rd"></span><span class="t"><b>+2 pulseiras</b><small>Sai a R$ 24,95 cada</small></span><span class="p">R$ 49,90</span></button>
+    <button class="opt" role="radio" aria-checked="false" data-x="1"><span class="rd"></span><span class="t"><b>+1 pulseira</b><small>Economize R$ 6,10</small></span><span class="p"><s>R$ 35,00</s>R$ 28,90</span></button>
+    <button class="opt" role="radio" aria-checked="false" data-x="2"><span class="rd"></span><span class="t"><b>+2 pulseiras <span class="flag">MELHOR PREÇO</span></b><small>Sai a R$ 22,45 cada · economize R$ 25,10</small></span><span class="p"><s>R$ 70,00</s>R$ 44,90</span></button>
   </div>
   <button class="next" id="upgo">Continuar</button>
 </div></div>
@@ -133,10 +149,14 @@ a.wa{display:flex;align-items:center;justify-content:center;gap:10px;background:
 {
 const WHATS='5521980921808';
 const FREE=2;
-const CATS=[['oceano','Oceano'],['trail','Trail Loop'],['alpina','Loop Alpina'],['milanese','Aço Milanese'],['lisas','Lisas']];
-const ITEMS=[{"cat": "oceano", "name": "Preta", "code": "OC01"}, {"cat": "oceano", "name": "Branca", "code": "OC02"}, {"cat": "oceano", "name": "Amarela", "code": "OC03"}, {"cat": "oceano", "name": "Vinho", "code": "OC04"}, {"cat": "oceano", "name": "Coral", "code": "OC05"}, {"cat": "oceano", "name": "Rose", "code": "OC06"}, {"cat": "oceano", "name": "Meia-noite", "code": "OC07"}, {"cat": "oceano", "name": "Verde", "code": "OC08"}, {"cat": "oceano", "name": "Lilás", "code": "OC09"}, {"cat": "oceano", "name": "Azul", "code": "OC10"}, {"cat": "oceano", "name": "Vermelha", "code": "OC11"}, {"cat": "oceano", "name": "Starlight", "code": "OC12"}, {"cat": "trail", "name": "Cinza c/ Azul", "code": "TR01"}, {"cat": "trail", "name": "Preto", "code": "TR02"}, {"cat": "trail", "name": "Bege c/ Amarelo", "code": "TR03"}, {"cat": "trail", "name": "Bege c/ Laranja", "code": "TR04"}, {"cat": "trail", "name": "Cinza", "code": "TR05"}, {"cat": "trail", "name": "Cinza Chumbo", "code": "TR06"}, {"cat": "alpina", "name": "Preta", "code": "AL01"}, {"cat": "alpina", "name": "Starlight", "code": "AL02"}, {"cat": "alpina", "name": "Verde", "code": "AL03"}, {"cat": "alpina", "name": "Coral", "code": "AL04"}, {"cat": "milanese", "name": "Preta", "code": "MI01"}, {"cat": "milanese", "name": "Rose Gold", "code": "MI02"}, {"cat": "milanese", "name": "Prata", "code": "MI03"}, {"cat": "milanese", "name": "Dourado", "code": "MI04"}, {"cat": "lisas", "name": "Cinza", "code": "LI01"}, {"cat": "lisas", "name": "Vinho", "code": "LI02"}, {"cat": "lisas", "name": "Vermelha", "code": "LI03"}, {"cat": "lisas", "name": "Goiaba", "code": "LI04"}, {"cat": "lisas", "name": "Laranja", "code": "LI05"}, {"cat": "lisas", "name": "Verde Escuro", "code": "LI06"}, {"cat": "lisas", "name": "Verde Menta", "code": "LI07"}, {"cat": "lisas", "name": "Verde Limão", "code": "LI08"}, {"cat": "lisas", "name": "Azul Marinho", "code": "LI09"}, {"cat": "lisas", "name": "Azul", "code": "LI10"}, {"cat": "lisas", "name": "Azul Claro", "code": "LI11"}, {"cat": "lisas", "name": "Caqui", "code": "LI12"}, {"cat": "lisas", "name": "Mostarda", "code": "LI13"}, {"cat": "lisas", "name": "Amarela", "code": "LI14"}, {"cat": "lisas", "name": "Azul Lavanda", "code": "LI15"}, {"cat": "lisas", "name": "Roxa", "code": "LI16"}, {"cat": "lisas", "name": "Cinza Rosado", "code": "LI17"}, {"cat": "lisas", "name": "Pink", "code": "LI18"}, {"cat": "lisas", "name": "Rosa", "code": "LI19"}, {"cat": "lisas", "name": "Branca", "code": "LI20"}, {"cat": "lisas", "name": "Preta", "code": "LI21"}];
+const ALLCATS=[['oceano','Oceano'],['trail','Trail Loop'],['alpina','Loop Alpina'],['milanese','Aço Milanese'],['couro','Couro'],['lisas','Lisas']];
+const MODELOS={mini:'Series 11 Mini 42mm',pro:'Series 11 Pro 46mm / Ultra 49mm'};
+let MOD=(location.pathname.match(/\/pulseiras\/(mini|pro)/)||[])[1]||new URLSearchParams(location.search).get('m');
+if(!MODELOS[MOD])MOD=null;
+const ALLITEMS=[{"cat": "oceano", "name": "Preta", "code": "OC01", "m": "all"}, {"cat": "oceano", "name": "Branca", "code": "OC02", "m": "all"}, {"cat": "oceano", "name": "Amarela", "code": "OC03", "m": "all"}, {"cat": "oceano", "name": "Vinho", "code": "OC04", "m": "all"}, {"cat": "oceano", "name": "Coral", "code": "OC05", "m": "all"}, {"cat": "oceano", "name": "Rose", "code": "OC06", "m": "all"}, {"cat": "oceano", "name": "Meia-noite", "code": "OC07", "m": "all"}, {"cat": "oceano", "name": "Verde", "code": "OC08", "m": "all"}, {"cat": "oceano", "name": "Lilás", "code": "OC09", "m": "all"}, {"cat": "oceano", "name": "Azul", "code": "OC10", "m": "all"}, {"cat": "oceano", "name": "Vermelha", "code": "OC11", "m": "all"}, {"cat": "oceano", "name": "Starlight", "code": "OC12", "m": "all"}, {"cat": "trail", "name": "Cinza c/ Azul", "code": "TR01", "m": "pro"}, {"cat": "trail", "name": "Preto", "code": "TR02", "m": "pro"}, {"cat": "trail", "name": "Bege c/ Amarelo", "code": "TR03", "m": "pro"}, {"cat": "trail", "name": "Bege c/ Laranja", "code": "TR04", "m": "all"}, {"cat": "trail", "name": "Cinza", "code": "TR05", "m": "all"}, {"cat": "trail", "name": "Cinza Chumbo", "code": "TR06", "m": "pro"}, {"cat": "alpina", "name": "Preta", "code": "AL01", "m": "all"}, {"cat": "alpina", "name": "Starlight", "code": "AL02", "m": "all"}, {"cat": "alpina", "name": "Verde", "code": "AL03", "m": "all"}, {"cat": "alpina", "name": "Coral", "code": "AL04", "m": "all"}, {"cat": "milanese", "name": "Preta", "code": "MI01", "m": "all"}, {"cat": "milanese", "name": "Rose Gold", "code": "MI02", "m": "all"}, {"cat": "milanese", "name": "Prata", "code": "MI03", "m": "all"}, {"cat": "milanese", "name": "Dourado", "code": "MI04", "m": "all"}, {"cat": "lisas", "name": "Cinza", "code": "LI01", "m": "all"}, {"cat": "lisas", "name": "Vinho", "code": "LI02", "m": "all"}, {"cat": "lisas", "name": "Vermelha", "code": "LI03", "m": "all"}, {"cat": "lisas", "name": "Goiaba", "code": "LI04", "m": "all"}, {"cat": "lisas", "name": "Laranja", "code": "LI05", "m": "all"}, {"cat": "lisas", "name": "Verde Escuro", "code": "LI06", "m": "all"}, {"cat": "lisas", "name": "Verde Menta", "code": "LI07", "m": "all"}, {"cat": "lisas", "name": "Verde Limão", "code": "LI08", "m": "all"}, {"cat": "lisas", "name": "Azul Marinho", "code": "LI09", "m": "all"}, {"cat": "lisas", "name": "Azul", "code": "LI10", "m": "all"}, {"cat": "lisas", "name": "Azul Claro", "code": "LI11", "m": "all"}, {"cat": "lisas", "name": "Caqui", "code": "LI12", "m": "all"}, {"cat": "lisas", "name": "Mostarda", "code": "LI13", "m": "all"}, {"cat": "lisas", "name": "Amarela", "code": "LI14", "m": "all"}, {"cat": "lisas", "name": "Azul Lavanda", "code": "LI15", "m": "all"}, {"cat": "lisas", "name": "Roxa", "code": "LI16", "m": "all"}, {"cat": "lisas", "name": "Cinza Rosado", "code": "LI17", "m": "all"}, {"cat": "lisas", "name": "Pink", "code": "LI18", "m": "all"}, {"cat": "lisas", "name": "Rosa", "code": "LI19", "m": "all"}, {"cat": "lisas", "name": "Branca", "code": "LI20", "m": "all"}, {"cat": "lisas", "name": "Preta", "code": "LI21", "m": "all"}, {"cat": "couro", "name": "Marrom", "code": "CO01", "m": "mini"}, {"cat": "couro", "name": "Coral", "code": "CO02", "m": "mini"}];
 const IMG=c=>'/pulseiras/img/'+c+'.webp';
-const OFFER={0:0,1:29.9,2:49.9};
+let ITEMS=[],CATS=[];
+const OFFER={0:0,1:28.9,2:44.9};
 let sel=[], extra=0, stage='free';
 const $=id=>document.getElementById(id);
 const brl=v=>'R$ '+v.toFixed(2).replace('.',',');
@@ -144,11 +164,17 @@ const byCode=c=>ITEMS.find(i=>i.code===c);
 const catName=c=>CATS.find(x=>x[0]===c)[1];
 const need=()=>FREE+extra;
 
+function build(){
+ITEMS=ALLITEMS.filter(i=>i.m==='all'||i.m===MOD);
+CATS=ALLCATS.filter(([k])=>ITEMS.some(i=>i.cat===k));
+$('modelo').textContent=MODELOS[MOD];
 $('chips').innerHTML=CATS.map(([k,n])=>`<button class="chip" data-k="${k}" aria-pressed="false">${n}<small id="ct-${k}"></small></button>`).join('');
 $('list').innerHTML=CATS.map(([k,n])=>{
   const its=ITEMS.filter(i=>i.cat===k);
   return `<section id="s-${k}"><h2>${n}<em>${its.length} cores</em></h2><div class="grid">${its.map(i=>
     `<button class="b" data-c="${i.code}" aria-pressed="false"><span class="tick"></span><img src="${IMG(i.code)}" alt="Pulseira ${n} ${i.name}" loading="lazy"><span class="n">${i.name}</span><span class="c">${n}</span></button>`).join('')}</div></section>`}).join('');
+sel=[];extra=0;stage='free';render();
+}
 
 function render(){
   document.querySelectorAll('.b').forEach(b=>{
@@ -194,7 +220,7 @@ $('upgo').onclick=()=>{
 };
 function msg(){
   const line=(c)=>{const i=byCode(c);return `• ${catName(i.cat)} - ${i.name} (${i.code})`};
-  let t=`Olá! Escolhi minhas pulseiras 👇\n\n*Do kit (${FREE}):*\n`+sel.slice(0,FREE).map(line).join('\n');
+  let t=`Olá! Escolhi minhas pulseiras 👇\n⌚ *Modelo:* ${MODELOS[MOD]}\n\n*Do kit (${FREE}):*\n`+sel.slice(0,FREE).map(line).join('\n');
   if(extra) t+=`\n\n*Extras (+${extra} por ${brl(OFFER[extra])}):*\n`+sel.slice(FREE).map(line).join('\n');
   t+=`\n\n📸 Fotos: ${location.origin}/p/${sel.join('-')}`;
   return t;
@@ -207,7 +233,9 @@ function openFin(){
 function upd(){$('wa').href='https://wa.me/'+WHATS+'?text='+encodeURIComponent(msg())}
 $('edit').onclick=()=>{$('fin').hidden=true};
 [$('up'),$('fin')].forEach(m=>m.addEventListener('click',e=>{if(e.target===m)m.hidden=true}));
-render();
+if(MOD)build();else $('pick').hidden=false;
+$('pick').addEventListener('click',e=>{const b=e.target.closest('[data-m]');if(!b)return;MOD=b.dataset.m;try{history.replaceState(null,'','/pulseiras/'+MOD)}catch(_){};$('pick').hidden=true;build();});
+$('troca').onclick=()=>{$('pick').hidden=false};
 }
 </script>
 

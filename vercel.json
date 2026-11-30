@@ -1,10 +1,25 @@
 {
   "rewrites": [
-    { "source": "/l/:slug", "destination": "/l/index.html" },
-    { "source": "/p/:c", "destination": "/api/pulseiras?c=:c" }
+    {
+      "source": "/l/:slug",
+      "destination": "/l/index.html"
+    },
+    {
+      "source": "/pulseiras/:m(mini|pro)",
+      "destination": "/pulseiras/index.html"
+    },
+    {
+      "source": "/p/:c",
+      "destination": "/api/pulseiras?c=:c"
+    }
   ],
   "functions": {
-    "api/nfe.js": { "maxDuration": 60, "includeFiles": "api/_lib/icp-brasil.pem" },
-    "api/pulseiras.js": { "includeFiles": "api/_lib/pulseiras/**" }
+    "api/nfe.js": {
+      "maxDuration": 60,
+      "includeFiles": "api/_lib/icp-brasil.pem"
+    },
+    "api/pulseiras.js": {
+      "includeFiles": "api/_lib/pulseiras/**"
+    }
   }
 }
