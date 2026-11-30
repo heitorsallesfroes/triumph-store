@@ -5,7 +5,7 @@
       "destination": "/l/index.html"
     },
     {
-      "source": "/pulseiras/:m(mini|pro)",
+      "source": "/pulseiras/:m(mini|pro|proultra)",
       "destination": "/pulseiras/index.html"
     },
     {
