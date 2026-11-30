@@ -19,20 +19,20 @@
    COLOUR white ground, near-black ink, Triumph orange #F5A72C leading, black bar
    TYPE Bebas Neue display + Poppins text
    LAYOUT title and counter on top, category chips, grid; sticky bottom bar with progress and action */
-:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0f0f11);--ink:light-dark(#141414,#f3f3f3);--soft:light-dark(#f4f2ee,#1b1b1f);--line:light-dark(#e6e2da,#2c2c32);--mut:light-dark(#6b6b6b,#a6a6ad);--or:#F5A72C;--ord:#c9810f;--card:#ffffff}
-:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+:root{color-scheme:light;--bg:#ffffff;--ink:#141414;--soft:#f6f4f0;--line:#e6e2da;--mut:#6b6b6b;--or:#F5A72C;--ord:#c9810f;--card:#ffffff}
+:root,:root[data-theme=dark]{color-scheme:light}
 *{box-sizing:border-box;min-width:0}
 body{background:var(--bg);color:var(--ink);font:16px/1.5 Poppins,system-ui,sans-serif;overflow-x:clip;margin:0;padding-bottom:calc(110px + env(safe-area-inset-bottom,0px))}
 .wrap{max-width:980px;margin:0 auto;padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
-header{background:#0c0c0e;color:#fff;margin-top:calc(-1*env(safe-area-inset-top,0px));padding-top:calc(env(safe-area-inset-top,0px) + 22px);padding-bottom:20px}
+header{background:#fff;color:#141414;border-bottom:4px solid var(--or);margin-top:calc(-1*env(safe-area-inset-top,0px));padding-top:calc(env(safe-area-inset-top,0px) + 22px);padding-bottom:20px}
 .brand{display:flex;align-items:center;gap:10px;font-weight:700;font-size:15px;letter-spacing:.02em}
 .brand svg{width:30px;height:21px}
 h1{font-family:'Bebas Neue',Poppins,sans-serif;font-weight:400;font-size:clamp(38px,8vw,52px);line-height:1;letter-spacing:.01em;margin:14px 0 6px}
 h1 span{color:var(--or)}
-.lead{margin:0;color:#d6d6d6;font-size:15px}
-.lead b{color:var(--or)}
-.mod{margin:0 0 6px;color:#bdbdbd;font-size:13px}.mod b{color:#fff;font-weight:600}
-#troca{background:none;border:0;color:var(--or);font:600 13px Poppins,sans-serif;text-decoration:underline;cursor:pointer;padding:0 4px}
+.lead{margin:0;color:#555;font-size:15px}
+.lead b{color:var(--ord)}
+.mod{margin:0 0 6px;color:#777;font-size:13px}.mod b{color:#141414;font-weight:600}
+#troca{background:none;border:0;color:var(--ord);font:600 13px Poppins,sans-serif;text-decoration:underline;cursor:pointer;padding:0 4px}
 .pk{display:block;width:100%;text-align:left;border:2px solid var(--line);background:var(--bg);color:var(--ink);border-radius:16px;padding:16px 18px;margin-bottom:10px;cursor:pointer;font:inherit}
 .pk:hover{border-color:var(--or)}.pk b{display:block;font-size:18px}.pk small{color:var(--mut);font-size:13px}
 nav{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line)}
@@ -40,7 +40,6 @@ nav{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid
 .chips::-webkit-scrollbar{display:none}
 .chip{flex:0 0 auto;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);border-radius:999px;padding:9px 16px;font:600 14px Poppins,sans-serif;cursor:pointer;min-height:40px}
 .chip[aria-pressed=true]{background:#141414;color:#fff;border-color:#141414}
-:root[data-theme=dark] .chip[aria-pressed=true]{background:var(--or);color:#111;border-color:var(--or)}
 .chip small{color:var(--or);font-weight:700;margin-left:4px}
 section{padding-top:22px}
 h2{font-family:'Bebas Neue',Poppins,sans-serif;font-weight:400;font-size:30px;letter-spacing:.04em;margin:0 0 2px;display:flex;align-items:baseline;gap:10px}
@@ -56,16 +55,16 @@ h2 em{font:500 13px Poppins,sans-serif;font-style:normal;color:var(--mut);letter
 .b .tick{position:absolute;top:6px;right:6px;width:24px;height:24px;border-radius:50%;background:var(--or);color:#111;font-weight:800;font-size:14px;display:none;align-items:center;justify-content:center}
 .b[aria-pressed=true] .tick{display:flex}
 .b .tick.x{background:#141414;color:var(--or)}
-.bar{position:fixed;left:0;right:0;bottom:0;z-index:10;background:#0c0c0e;color:#fff;padding-bottom:env(safe-area-inset-bottom,0px)}
+.bar{position:fixed;left:0;right:0;bottom:0;z-index:10;background:#fff;color:#141414;border-top:1px solid var(--line);box-shadow:0 -6px 20px rgba(0,0,0,.08);padding-bottom:env(safe-area-inset-bottom,0px)}
 .bar .wrap{display:flex;align-items:center;gap:14px;padding-block:12px}
 .pics{display:flex;gap:6px;flex:0 0 auto}
-.pics i{width:44px;height:44px;border-radius:10px;border:2px dashed #555;background:#1b1b1f center/contain no-repeat;display:block}
+.pics i{width:44px;height:44px;border-radius:10px;border:2px dashed #c9c2b5;background:#f6f4f0 center/contain no-repeat;display:block}
 .pics i.on{border:2px solid var(--or);background-color:#fff}
 .st{flex:1;font-size:14px;line-height:1.3}
 .st b{display:block;font-size:15px}
-.st span{color:#bdbdbd}
+.st span{color:#777}
 .go{flex:0 0 auto;border:0;border-radius:14px;background:var(--or);color:#111;font:800 15px Poppins,sans-serif;padding:14px 18px;cursor:pointer;min-height:48px}
-.go:disabled{background:#3a3a40;color:#8a8a8a;cursor:default}
+.go:disabled{background:#ece8e0;color:#9a9a9a;cursor:default}
 [hidden]{display:none!important}
 .modal{position:fixed;inset:0;z-index:20;background:rgba(0,0,0,.6);display:flex;align-items:flex-end;justify-content:center}
 .sheet{background:var(--bg);color:var(--ink);width:min(560px,100%);border-radius:22px 22px 0 0;padding:22px max(5vw,18px) calc(22px + env(safe-area-inset-bottom,0px));max-height:92vh;overflow:auto}
@@ -153,7 +152,7 @@ const ALLCATS=[['oceano','Oceano'],['trail','Trail Loop'],['alpina','Loop Alpina
 const MODELOS={mini:'Series 11 Mini 42mm',pro:'Series 11 Pro 46mm / Ultra 49mm'};
 let MOD=(location.pathname.match(/\/pulseiras\/(mini|pro)/)||[])[1]||new URLSearchParams(location.search).get('m');
 if(!MODELOS[MOD])MOD=null;
-const ALLITEMS=[{"cat": "oceano", "name": "Preta", "code": "OC01", "m": "all"}, {"cat": "oceano", "name": "Branca", "code": "OC02", "m": "all"}, {"cat": "oceano", "name": "Amarela", "code": "OC03", "m": "all"}, {"cat": "oceano", "name": "Vinho", "code": "OC04", "m": "all"}, {"cat": "oceano", "name": "Coral", "code": "OC05", "m": "all"}, {"cat": "oceano", "name": "Rose", "code": "OC06", "m": "all"}, {"cat": "oceano", "name": "Meia-noite", "code": "OC07", "m": "all"}, {"cat": "oceano", "name": "Verde", "code": "OC08", "m": "all"}, {"cat": "oceano", "name": "Lilás", "code": "OC09", "m": "all"}, {"cat": "oceano", "name": "Azul", "code": "OC10", "m": "all"}, {"cat": "oceano", "name": "Vermelha", "code": "OC11", "m": "all"}, {"cat": "oceano", "name": "Starlight", "code": "OC12", "m": "all"}, {"cat": "trail", "name": "Cinza c/ Azul", "code": "TR01", "m": "pro"}, {"cat": "trail", "name": "Preto", "code": "TR02", "m": "pro"}, {"cat": "trail", "name": "Bege c/ Amarelo", "code": "TR03", "m": "pro"}, {"cat": "trail", "name": "Bege c/ Laranja", "code": "TR04", "m": "all"}, {"cat": "trail", "name": "Cinza", "code": "TR05", "m": "all"}, {"cat": "trail", "name": "Cinza Chumbo", "code": "TR06", "m": "pro"}, {"cat": "alpina", "name": "Preta", "code": "AL01", "m": "all"}, {"cat": "alpina", "name": "Starlight", "code": "AL02", "m": "all"}, {"cat": "alpina", "name": "Verde", "code": "AL03", "m": "all"}, {"cat": "alpina", "name": "Coral", "code": "AL04", "m": "all"}, {"cat": "milanese", "name": "Preta", "code": "MI01", "m": "all"}, {"cat": "milanese", "name": "Rose Gold", "code": "MI02", "m": "all"}, {"cat": "milanese", "name": "Prata", "code": "MI03", "m": "all"}, {"cat": "milanese", "name": "Dourado", "code": "MI04", "m": "all"}, {"cat": "lisas", "name": "Cinza", "code": "LI01", "m": "all"}, {"cat": "lisas", "name": "Vinho", "code": "LI02", "m": "all"}, {"cat": "lisas", "name": "Vermelha", "code": "LI03", "m": "all"}, {"cat": "lisas", "name": "Goiaba", "code": "LI04", "m": "all"}, {"cat": "lisas", "name": "Laranja", "code": "LI05", "m": "all"}, {"cat": "lisas", "name": "Verde Escuro", "code": "LI06", "m": "all"}, {"cat": "lisas", "name": "Verde Menta", "code": "LI07", "m": "all"}, {"cat": "lisas", "name": "Verde Limão", "code": "LI08", "m": "all"}, {"cat": "lisas", "name": "Azul Marinho", "code": "LI09", "m": "all"}, {"cat": "lisas", "name": "Azul", "code": "LI10", "m": "all"}, {"cat": "lisas", "name": "Azul Claro", "code": "LI11", "m": "all"}, {"cat": "lisas", "name": "Caqui", "code": "LI12", "m": "all"}, {"cat": "lisas", "name": "Mostarda", "code": "LI13", "m": "all"}, {"cat": "lisas", "name": "Amarela", "code": "LI14", "m": "all"}, {"cat": "lisas", "name": "Azul Lavanda", "code": "LI15", "m": "all"}, {"cat": "lisas", "name": "Roxa", "code": "LI16", "m": "all"}, {"cat": "lisas", "name": "Cinza Rosado", "code": "LI17", "m": "all"}, {"cat": "lisas", "name": "Pink", "code": "LI18", "m": "all"}, {"cat": "lisas", "name": "Rosa", "code": "LI19", "m": "all"}, {"cat": "lisas", "name": "Branca", "code": "LI20", "m": "all"}, {"cat": "lisas", "name": "Preta", "code": "LI21", "m": "all"}, {"cat": "couro", "name": "Marrom", "code": "CO01", "m": "mini"}, {"cat": "couro", "name": "Coral", "code": "CO02", "m": "mini"}];
+const ALLITEMS=[{"cat": "oceano", "name": "Preta", "code": "OC01", "m": "all"}, {"cat": "oceano", "name": "Branca", "code": "OC02", "m": "all"}, {"cat": "oceano", "name": "Amarela", "code": "OC03", "m": "all"}, {"cat": "oceano", "name": "Vinho", "code": "OC04", "m": "all"}, {"cat": "oceano", "name": "Coral", "code": "OC05", "m": "all"}, {"cat": "oceano", "name": "Rose", "code": "OC06", "m": "all"}, {"cat": "oceano", "name": "Meia-noite", "code": "OC07", "m": "all"}, {"cat": "oceano", "name": "Verde", "code": "OC08", "m": "all"}, {"cat": "oceano", "name": "Lilás", "code": "OC09", "m": "all"}, {"cat": "oceano", "name": "Azul", "code": "OC10", "m": "all"}, {"cat": "oceano", "name": "Vermelha", "code": "OC11", "m": "all"}, {"cat": "oceano", "name": "Starlight", "code": "OC12", "m": "all"}, {"cat": "trail", "name": "Cinza c/ Azul", "code": "TR01", "m": "pro"}, {"cat": "trail", "name": "Preto", "code": "TR02", "m": "pro"}, {"cat": "trail", "name": "Bege c/ Amarelo", "code": "TR03", "m": "pro"}, {"cat": "trail", "name": "Bege c/ Laranja", "code": "TR04", "m": "all"}, {"cat": "trail", "name": "Cinza", "code": "TR05", "m": "all"}, {"cat": "trail", "name": "Cinza Chumbo", "code": "TR06", "m": "pro"}, {"cat": "alpina", "name": "Preta", "code": "AL01", "m": "all"}, {"cat": "alpina", "name": "Starlight", "code": "AL02", "m": "all"}, {"cat": "alpina", "name": "Verde", "code": "AL03", "m": "all"}, {"cat": "alpina", "name": "Coral", "code": "AL04", "m": "all"}, {"cat": "milanese", "name": "Preta", "code": "MI01", "m": "all"}, {"cat": "milanese", "name": "Rose Gold", "code": "MI02", "m": "all"}, {"cat": "milanese", "name": "Prata", "code": "MI03", "m": "all"}, {"cat": "milanese", "name": "Dourado", "code": "MI04", "m": "all"}, {"cat": "lisas", "name": "Cinza", "code": "LI01", "m": "all"}, {"cat": "lisas", "name": "Bordô", "code": "LI02", "m": "all"}, {"cat": "lisas", "name": "Vermelha", "code": "LI03", "m": "all"}, {"cat": "lisas", "name": "Goiaba", "code": "LI04", "m": "all"}, {"cat": "lisas", "name": "Laranja", "code": "LI05", "m": "all"}, {"cat": "lisas", "name": "Verde Escuro", "code": "LI06", "m": "all"}, {"cat": "lisas", "name": "Verde Limão", "code": "LI08", "m": "all"}, {"cat": "lisas", "name": "Azul Marinho", "code": "LI09", "m": "all"}, {"cat": "lisas", "name": "Azul", "code": "LI10", "m": "all"}, {"cat": "lisas", "name": "Azul Claro", "code": "LI11", "m": "all"}, {"cat": "lisas", "name": "Mostarda", "code": "LI12", "m": "all"}, {"cat": "lisas", "name": "Amarela", "code": "LI14", "m": "all"}, {"cat": "lisas", "name": "Azul Lavanda", "code": "LI15", "m": "all"}, {"cat": "lisas", "name": "Roxa", "code": "LI16", "m": "all"}, {"cat": "lisas", "name": "Roxo Nude", "code": "LI17", "m": "all"}, {"cat": "lisas", "name": "Pink", "code": "LI18", "m": "all"}, {"cat": "lisas", "name": "Rose", "code": "LI19", "m": "all"}, {"cat": "lisas", "name": "Branca", "code": "LI20", "m": "all"}, {"cat": "lisas", "name": "Preta", "code": "LI21", "m": "all"}, {"cat": "couro", "name": "Marrom", "code": "CO01", "m": "mini"}, {"cat": "couro", "name": "Coral", "code": "CO02", "m": "mini"}, {"cat": "lisas", "name": "Marrom", "code": "LI22", "m": "all"}, {"cat": "lisas", "name": "Rose Nude", "code": "LI23", "m": "all"}];
 const IMG=c=>'/pulseiras/img/'+c+'.webp';
 let ITEMS=[],CATS=[];
 const OFFER={0:0,1:28.9,2:44.9};
