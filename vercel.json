@@ -5,7 +5,7 @@
       "destination": "/l/index.html"
     },
     {
-      "source": "/pulseiras/:m(mini|pro|proultra)",
+      "source": "/pulseiras/:m(42mm|4649mm|mini|pro|proultra)",
       "destination": "/pulseiras/index.html"
     },
     {
