@@ -221,6 +221,7 @@ function msg(){
   const line=(c)=>{const i=byCode(c);return `• ${catName(i.cat)} - ${i.name} (${i.code})`};
   let t=`Olá! Escolhi minhas pulseiras 👇\n\n*Do kit (${FREE}):*\n`+sel.slice(0,FREE).map(line).join('\n');
   if(extra) t+=`\n\n*Extras (+${extra} por ${brl(OFFER[extra])}):*\n`+sel.slice(FREE).map(line).join('\n');
+  t+=`\n\n${location.origin}/p/${sel.join('-')}`;
   return t;
 }
 function openFin(){
