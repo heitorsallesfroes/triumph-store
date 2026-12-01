@@ -55,6 +55,15 @@ h2 em{font:500 13px Poppins,sans-serif;font-style:normal;color:var(--mut);letter
 .b .tick{position:absolute;top:6px;right:6px;width:24px;height:24px;border-radius:50%;background:var(--or);color:#111;font-weight:800;font-size:14px;display:none;align-items:center;justify-content:center}
 .b[aria-pressed=true] .tick{display:flex}
 .b .tick.x{background:#141414;color:var(--or)}
+.b[aria-pressed=false] .tick{display:flex;background:#fff;border:2px solid var(--or);color:var(--or);font-size:18px;line-height:1}
+.b[aria-pressed=false] .tick::before{content:"+"}
+body.full .b[aria-pressed=false] .tick{display:none}
+.hint{position:absolute;inset:0;pointer-events:none;display:flex;flex-direction:column;align-items:center;justify-content:center;border-radius:12px;box-shadow:0 0 0 3px var(--or);animation:ring 1.4s ease-in-out infinite}
+.hint .bub{background:#141414;color:#fff;font:700 12px Poppins,sans-serif;padding:5px 9px;border-radius:9px;white-space:nowrap;margin-bottom:4px}
+.hint .hand{font-size:34px;line-height:1;animation:tap 1.1s ease-in-out infinite;filter:drop-shadow(0 3px 4px rgba(0,0,0,.3))}
+@keyframes tap{0%,100%{transform:translateY(0)}50%{transform:translateY(10px) scale(.92)}}
+@keyframes ring{0%,100%{box-shadow:0 0 0 3px var(--or)}50%{box-shadow:0 0 0 7px rgba(245,167,44,.35)}}
+@media(prefers-reduced-motion:reduce){.hint,.hint .hand{animation:none}}
 .bar{position:fixed;left:0;right:0;bottom:0;z-index:10;background:#fff;color:#141414;border-top:1px solid var(--line);box-shadow:0 -6px 20px rgba(0,0,0,.08);padding-bottom:env(safe-area-inset-bottom,0px)}
 .bar .wrap{display:flex;align-items:center;gap:14px;padding-block:12px}
 .pics{display:flex;gap:6px;flex:0 0 auto}
@@ -104,7 +113,7 @@ a.wa{display:flex;align-items:center;justify-content:center;gap:10px;background:
   <div class="brand"><svg viewBox="0 0 64 44" aria-hidden="true"><path d="M4 40 L2 10 L18 24 L32 4 L46 24 L62 10 L60 40 Z" fill="#F5A72C"/></svg>Triumph Store</div>
   <h1>Escolha suas <span>pulseiras</span></h1>
   <p class="mod">Modelo: <b id="modelo"></b> <button id="troca" type="button">trocar</button></p>
-  <p class="lead" id="lead">Toque em <b>2 pulseiras</b> para incluir no seu kit. Depois é só enviar.</p>
+  <p class="lead" id="lead">👆 <b>Toque nas pulseiras</b> que você quer, não precisa tirar print. Escolha <b>2</b> para o seu kit.</p>
 </div></header>
 
 <nav><div class="wrap"><div class="chips" id="chips"></div></div></nav>
@@ -175,6 +184,7 @@ $('list').innerHTML=CATS.map(([k,n])=>{
   return `<section id="s-${k}"><h2>${n}<em>${its.length} cores</em></h2><div class="grid">${its.map(i=>
     `<button class="b" data-c="${i.code}" aria-pressed="false"><span class="tick"></span><img src="${IMG(i.code)}" alt="Pulseira ${n} ${i.name}" loading="lazy"><span class="n">${i.name}</span><span class="c">${n}</span></button>`).join('')}</div></section>`}).join('');
 sel=[];extra=0;stage='free';render();
+const fb=document.querySelector('.b');if(fb){const h=document.createElement('span');h.className='hint';h.innerHTML='<span class="bub">Toque aqui</span><span class="hand">👆</span>';fb.appendChild(h);}
 }
 
 function render(){
@@ -183,6 +193,7 @@ function render(){
     b.setAttribute('aria-pressed',ix>=0);
     const t=b.querySelector('.tick');
     t.textContent=ix>=0?ix+1:'';
+    t.setAttribute('aria-hidden','true');
     t.classList.toggle('x',ix>=FREE);
   });
   CATS.forEach(([k])=>{const n=sel.filter(c=>byCode(c).cat===k).length;$('ct-'+k).textContent=n?'• '+n:''});
@@ -197,7 +208,9 @@ function render(){
     $('go').textContent='Revisar';
   }
   $('go').disabled=left>0;
-  $('lead').innerHTML=stage==='free'?'Toque em <b>2 pulseiras</b> para incluir no seu kit. Depois é só enviar.':`Agora escolha <b>${extra} pulseira${extra>1?'s':''} extra${extra>1?'s':''}</b>. As 2 do kit continuam marcadas.`;
+  document.body.classList.toggle('full',left<=0);
+  if(sel.length) document.querySelectorAll('.hint').forEach(h=>h.remove());
+  $('lead').innerHTML=stage==='free'?'👆 <b>Toque nas pulseiras</b> que você quer, não precisa tirar print. Escolha <b>2</b> para o seu kit.':`Agora escolha <b>${extra} pulseira${extra>1?'s':''} extra${extra>1?'s':''}</b>. As 2 do kit continuam marcadas.`;
 }
 $('list').addEventListener('click',e=>{
   const b=e.target.closest('.b');if(!b)return;
