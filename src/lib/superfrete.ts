@@ -43,6 +43,8 @@ const REMETENTE = {
   postal_code: "24020125",
   document: "49923481000104",
 };
+// inscrição estadual da loja: exigida pelo Super Frete quando o envio vai com nota fiscal (sem nota fica vazio)
+const REMETENTE_IE = "13748756";
 
 export async function generateShippingLabel(
   params: GenerateShippingLabelParams
@@ -72,8 +74,12 @@ export async function generateShippingLabel(
       products.push({ name: 'Smartwatch', quantity: 1, unitary_value: 100 });
     }
 
+    const comNota = !!params.invoice_key;
+    const nfNumero = params.invoice_key && params.invoice_key.length === 44
+      ? String(parseInt(params.invoice_key.substring(25, 34), 10))
+      : params.invoice_key;
     const payload = {
-      from: REMETENTE,
+      from: comNota ? { ...REMETENTE, state_register: REMETENTE_IE } : REMETENTE,
       to: {
         name: params.customer_name,
         address: params.street,
@@ -95,15 +101,15 @@ export async function generateShippingLabel(
       products,
       options: {
         insurance_value: 150,
-        non_commercial: !params.invoice_key,
+        non_commercial: !comNota,
+        // padrão da API (igual ao Melhor Envio): a nota vai em options.invoice.key
+        ...(comNota ? { invoice: { key: params.invoice_key, number: nfNumero } } : {}),
       },
       ...(params.invoice_key ? {
         invoice: {
           // invoice.key = chave de acesso de 44 dígitos
           // invoice.number = número sequencial da NF extraído da chave (posição 25–33)
-          number: params.invoice_key.length === 44
-            ? String(parseInt(params.invoice_key.substring(25, 34), 10))
-            : params.invoice_key,
+          number: nfNumero,
           key: params.invoice_key,
         },
       } : {}),

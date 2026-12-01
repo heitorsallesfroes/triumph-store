@@ -541,7 +541,9 @@ export default function SalesHistory({ focusSaleId = null }: { focusSaleId?: str
       if (error) throw error;
 
       setFilteredSales(filteredSales.map(s => s.id === sale.id ? { ...s, ...labelUpdate } : s));
-      alert('Etiqueta gerada com sucesso!');
+      alert(resolvedInvoiceKey
+        ? `Etiqueta gerada com a NF nº ${parseInt(resolvedInvoiceKey.substring(25, 34), 10)} (sem Declaração de Conteúdo).`
+        : 'Etiqueta gerada SEM nota fiscal (com Declaração de Conteúdo).');
     } catch (error) {
       alert('Erro ao gerar etiqueta');
     } finally {
