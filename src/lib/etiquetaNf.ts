@@ -12,75 +12,65 @@ const cepFmt = (c: string) => String(c || '').replace(/^(\d{5})(\d{3})$/, '$1-$2
 const dataFmt = (s: string) => { if (!s) return ''; const [d, h] = String(s).split('T'); return `${d.split('-').reverse().join('/')} ${String(h || '').slice(0, 8)}`; };
 const nnf = (n: string) => String(n).padStart(9, '0').replace(/(\d{3})(?=\d)/g, '$1.');
 
-// tamanho do DANFE simplificado (pt): mesmo tamanho da etiqueta do Super Frete
-const DW = 282, DH = 378;
+// tamanho do DANFE simplificado (pt): faixa horizontal que vai embaixo da etiqueta
+const DW = 500, DH = 215;
 
 export async function danfeSimplificado(xml: string): Promise<ArrayBuffer> {
   const { jsPDF } = await import('jspdf');
   const n = lerNota(xml);
-  const pdf: any = new jsPDF({ unit: 'pt', format: [DW, DH] });
-  const M = 8, L = DW - 2 * M;
+  const pdf: any = new jsPDF({ unit: 'pt', format: [DW, DH], orientation: 'landscape' });
+  const M = 6, L = DW - 2 * M, CX = 262; // CX: divisão entre as duas colunas
   pdf.setLineWidth(0.6);
   pdf.rect(M, M, L, DH - 2 * M);
-  let y = M + 14;
-  pdf.setFont('helvetica', 'bold'); pdf.setFontSize(10.5); pdf.text('DANFE SIMPLIFICADO - ETIQUETA', DW / 2, y, { align: 'center' });
-  y += 9; pdf.setFont('helvetica', 'normal'); pdf.setFontSize(6); pdf.text('Documento Auxiliar da Nota Fiscal Eletrônica', DW / 2, y, { align: 'center' });
-  if (n.tpAmb === '2') { y += 9; pdf.setFont('helvetica', 'bold'); pdf.setTextColor(200, 0, 0); pdf.text('EMITIDA EM HOMOLOGAÇÃO - SEM VALOR FISCAL', DW / 2, y, { align: 'center' }); pdf.setTextColor(0, 0, 0); }
-  y += 6; pdf.line(M, y, M + L, y);
-
-  // código de barras da chave
+  pdf.line(CX, M, CX, DH - M);
+  // ── coluna da esquerda: título, código de barras, chave, protocolo, número ──
+  const lx = M + 8, lw = CX - M - 16;
+  let y = M + 13;
+  pdf.setFont('helvetica', 'bold'); pdf.setFontSize(10); pdf.text('DANFE SIMPLIFICADO - ETIQUETA', lx, y);
+  y += 8; pdf.setFont('helvetica', 'normal'); pdf.setFontSize(5.8); pdf.text('Documento Auxiliar da Nota Fiscal Eletrônica', lx, y);
+  if (n.tpAmb === '2') { pdf.setFont('helvetica', 'bold'); pdf.setTextColor(200, 0, 0); pdf.text('HOMOLOGAÇÃO - SEM VALOR FISCAL', lx + lw, y, { align: 'right' }); pdf.setTextColor(0, 0, 0); }
   const barras = code128c(n.chave);
-  const bw = L - 16, mod = bw / barras.split('').reduce((a, c) => a + Number(c), 0);
-  let x = M + 8; pdf.setFillColor(0, 0, 0);
-  barras.split('').forEach((w, i) => { const larg = Number(w) * mod; if (i % 2 === 0) pdf.rect(x, y + 6, larg, 34, 'F'); x += larg; });
-  y += 48; pdf.setFont('helvetica', 'normal'); pdf.setFontSize(5.5); pdf.text('CHAVE DE ACESSO', M + 4, y);
-  y += 8; pdf.setFont('helvetica', 'bold'); pdf.setFontSize(7.2); pdf.text(chaveFmt(n.chave), DW / 2, y, { align: 'center' });
-  y += 10; pdf.setFont('helvetica', 'normal'); pdf.setFontSize(5.5); pdf.text('PROTOCOLO DE AUTORIZAÇÃO DE USO', M + 4, y);
-  y += 8; pdf.setFont('helvetica', 'bold'); pdf.setFontSize(7); pdf.text(`${n.protocolo}  -  ${dataFmt(n.dhRecbto)}`, M + 4, y);
-  y += 6; pdf.line(M, y, M + L, y);
-
-  // nota
-  y += 10; pdf.setFont('helvetica', 'bold'); pdf.setFontSize(8.5);
-  pdf.text(`NF-e Nº ${nnf(n.numero)}   SÉRIE ${String(n.serie).padStart(3, '0')}`, M + 4, y);
-  pdf.setFont('helvetica', 'normal'); pdf.setFontSize(6.5);
-  pdf.text(`${n.tpNF === '0' ? '0 - ENTRADA' : '1 - SAÍDA'}   Emissão: ${dataFmt(n.dhEmi).slice(0, 10)}`, M + L - 4, y, { align: 'right' });
-  y += 6; pdf.line(M, y, M + L, y);
-
-  // emitente
-  y += 9; pdf.setFont('helvetica', 'normal'); pdf.setFontSize(5.5); pdf.text('EMITENTE', M + 4, y);
-  y += 8; pdf.setFont('helvetica', 'bold'); pdf.setFontSize(7.5); pdf.text(pdf.splitTextToSize(n.emit.nome, L - 8)[0], M + 4, y);
-  y += 8; pdf.setFont('helvetica', 'normal'); pdf.setFontSize(6.5);
-  pdf.text(`CNPJ ${docFmt(n.emit.doc)}   IE ${n.emit.ie}   ${n.emit.mun}/${n.emit.uf}`, M + 4, y);
-  y += 6; pdf.line(M, y, M + L, y);
-
-  // destinatário
-  y += 9; pdf.setFontSize(5.5); pdf.text('DESTINATÁRIO', M + 4, y);
-  y += 8; pdf.setFont('helvetica', 'bold'); pdf.setFontSize(7.5); pdf.text(pdf.splitTextToSize(n.dest.nome, L - 8)[0], M + 4, y);
-  pdf.setFont('helvetica', 'normal'); pdf.setFontSize(6.5);
-  y += 8; pdf.text(`${n.dest.doc.length === 14 ? 'CNPJ' : 'CPF'} ${docFmt(n.dest.doc)}`, M + 4, y);
-  y += 8; pdf.text(pdf.splitTextToSize(`${n.dest.lgr}, ${n.dest.nro}${n.dest.cpl ? ' - ' + n.dest.cpl : ''} - ${n.dest.bairro}`, L - 8)[0], M + 4, y);
-  y += 8; pdf.text(`${n.dest.mun}/${n.dest.uf}   CEP ${cepFmt(n.dest.cep)}`, M + 4, y);
-  y += 6; pdf.line(M, y, M + L, y);
-
-  // itens
-  y += 9; pdf.setFontSize(5.5); pdf.text('PRODUTO', M + 4, y); pdf.text('QTD', M + L - 62, y, { align: 'right' }); pdf.text('VALOR', M + L - 4, y, { align: 'right' });
-  pdf.setFontSize(6.3);
-  const limite = DH - M - 34;
+  const mod = lw / barras.split('').reduce((a, c) => a + Number(c), 0);
+  let x = lx; pdf.setFillColor(0, 0, 0);
+  barras.split('').forEach((w, i) => { const larg = Number(w) * mod; if (i % 2 === 0) pdf.rect(x, y + 6, larg, 44, 'F'); x += larg; });
+  y += 60; pdf.setFont('helvetica', 'normal'); pdf.setFontSize(5.5); pdf.text('CHAVE DE ACESSO', lx, y);
+  y += 9; pdf.setFont('helvetica', 'bold'); pdf.setFontSize(7.3); pdf.text(chaveFmt(n.chave), lx, y);
+  y += 12; pdf.setFont('helvetica', 'normal'); pdf.setFontSize(5.5); pdf.text('PROTOCOLO DE AUTORIZAÇÃO DE USO', lx, y);
+  y += 9; pdf.setFont('helvetica', 'bold'); pdf.setFontSize(7.3); pdf.text(`${n.protocolo}  -  ${dataFmt(n.dhRecbto)}`, lx, y);
+  y += 8; pdf.line(M, y, CX, y);
+  y += 13; pdf.setFontSize(9.5); pdf.text(`NF-e Nº ${nnf(n.numero)}   SÉRIE ${String(n.serie).padStart(3, '0')}`, lx, y);
+  y += 11; pdf.setFont('helvetica', 'normal'); pdf.setFontSize(6.8);
+  pdf.text(`${n.tpNF === '0' ? '0 - ENTRADA' : '1 - SAÍDA'}   ·   Emissão: ${dataFmt(n.dhEmi).slice(0, 10)}`, lx, y);
+  // ── coluna da direita: emitente, destinatário, itens, total ──
+  const rx = CX + 8, rw = DW - M - 8 - rx;
+  y = M + 11;
+  pdf.setFontSize(5.5); pdf.text('EMITENTE', rx, y);
+  y += 8; pdf.setFont('helvetica', 'bold'); pdf.setFontSize(7.3); pdf.text(pdf.splitTextToSize(n.emit.nome, rw)[0], rx, y);
+  y += 8; pdf.setFont('helvetica', 'normal'); pdf.setFontSize(6.2); pdf.text(`CNPJ ${docFmt(n.emit.doc)}  IE ${n.emit.ie}  ${n.emit.mun}/${n.emit.uf}`, rx, y);
+  y += 6; pdf.line(CX, y, DW - M, y);
+  y += 9; pdf.setFontSize(5.5); pdf.text('DESTINATÁRIO', rx, y);
+  y += 8; pdf.setFont('helvetica', 'bold'); pdf.setFontSize(7.3); pdf.text(pdf.splitTextToSize(n.dest.nome, rw)[0], rx, y);
+  pdf.setFont('helvetica', 'normal'); pdf.setFontSize(6.2);
+  y += 8; pdf.text(`${n.dest.doc.length === 14 ? 'CNPJ' : 'CPF'} ${docFmt(n.dest.doc)}`, rx, y);
+  y += 8; pdf.text(pdf.splitTextToSize(`${n.dest.lgr}, ${n.dest.nro}${n.dest.cpl ? ' - ' + n.dest.cpl : ''}`, rw)[0], rx, y);
+  y += 8; pdf.text(pdf.splitTextToSize(`${n.dest.bairro} - ${n.dest.mun}/${n.dest.uf}  CEP ${cepFmt(n.dest.cep)}`, rw)[0], rx, y);
+  y += 6; pdf.line(CX, y, DW - M, y);
+  y += 9; pdf.setFontSize(5.5); pdf.text('PRODUTO', rx, y); pdf.text('QTD', rx + rw - 50, y, { align: 'right' }); pdf.text('VALOR', rx + rw, y, { align: 'right' });
+  pdf.setFontSize(6.2);
+  const limite = DH - M - 26;
   const itens = n.itens || [];
   for (let i = 0; i < itens.length; i++) {
-    if (y + 9 > limite) { y += 9; pdf.text(`+ ${itens.length - i} item(ns)`, M + 4, y); break; }
+    if (y + 8 > limite) { y += 8; pdf.text(`+ ${itens.length - i} item(ns)`, rx, y); break; }
     const it = itens[i];
-    y += 9;
-    pdf.text(pdf.splitTextToSize(it.desc, L - 90)[0], M + 4, y);
-    pdf.text(String(Number(it.qtd)), M + L - 62, y, { align: 'right' });
-    pdf.text(fmt(it.vprod), M + L - 4, y, { align: 'right' });
+    y += 8;
+    pdf.text(pdf.splitTextToSize(it.desc, rw - 75)[0], rx, y);
+    pdf.text(String(Number(it.qtd)), rx + rw - 50, y, { align: 'right' });
+    pdf.text(fmt(it.vprod), rx + rw, y, { align: 'right' });
   }
-
-  // total
-  const yt = DH - M - 22;
-  pdf.line(M, yt, M + L, yt);
-  pdf.setFont('helvetica', 'bold'); pdf.setFontSize(9);
-  pdf.text('VALOR TOTAL DA NOTA', M + 4, yt + 14); pdf.text(`R$ ${fmt(n.tot.vNF)}`, M + L - 4, yt + 14, { align: 'right' });
+  const yt = DH - M - 20;
+  pdf.line(CX, yt, DW - M, yt);
+  pdf.setFont('helvetica', 'bold'); pdf.setFontSize(8.5);
+  pdf.text('VALOR TOTAL DA NOTA', rx, yt + 13); pdf.text(`R$ ${fmt(n.tot.vNF)}`, rx + rw, yt + 13, { align: 'right' });
   return pdf.output('arraybuffer');
 }
 
@@ -104,14 +94,18 @@ export async function imprimirEtiquetaComNota(venda: { id: string; shipping_labe
   const { PDFDocument, rgb, LineCapStyle } = await import('pdf-lib');
   const doc = await PDFDocument.create();
   const page = doc.addPage([595.28, 841.89]);
-  const [pEtq] = await doc.embedPdf(etiqueta, [0]);
+  // só a área da etiqueta do Super Frete (no PDF deles ela fica no canto de cima à esquerda da folha A4)
+  const src = await PDFDocument.load(etiqueta);
+  const caixa = { left: 10, right: 312, bottom: 841.89 - 400, top: 841.89 - 10 };
+  const pEtq = await doc.embedPage(src.getPage(0), caixa);
+  const ew = caixa.right - caixa.left, eh = caixa.top - caixa.bottom;
+  const ex = (595.28 - ew) / 2, ey = 841.89 - 20 - eh;
+  page.drawPage(pEtq, { x: ex, y: ey, width: ew, height: eh });
+  // linha de corte e o DANFE simplificado embaixo, centralizado
+  const corte = ey - 16;
+  page.drawLine({ start: { x: 30, y: corte }, end: { x: 565, y: corte }, thickness: 0.6, color: rgb(0.6, 0.6, 0.6), dashArray: [4, 3], lineCap: LineCapStyle.Round });
   const [pDanfe] = await doc.embedPdf(danfe, [0]);
-  // a etiqueta do Super Frete já vem posicionada no canto de cima à esquerda da folha A4
-  page.drawPage(pEtq, { x: 0, y: 841.89 - pEtq.height, width: pEtq.width, height: pEtq.height });
-  const topo = 841.89 - 16; // alinhado com o topo da etiqueta
-  page.drawPage(pDanfe, { x: 302, y: topo - DH, width: DW, height: DH });
-  // linha de corte entre as duas
-  page.drawLine({ start: { x: 298, y: topo + 6 }, end: { x: 298, y: topo - DH - 6 }, thickness: 0.6, color: rgb(0.6, 0.6, 0.6), dashArray: [4, 3], lineCap: LineCapStyle.Round });
+  page.drawPage(pDanfe, { x: (595.28 - DW) / 2, y: corte - 16 - DH, width: DW, height: DH });
   const bytes = await doc.save();
   mostrarPdf(new Blob([bytes as BlobPart], { type: 'application/pdf' }), `etiqueta-nf-${nota.numero || ''}.pdf`);
 }
