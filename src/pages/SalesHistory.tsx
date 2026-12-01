@@ -504,7 +504,15 @@ export default function SalesHistory({ focusSaleId = null }: { focusSaleId?: str
         .eq('id', sale.id)
         .single();
 
-      const resolvedInvoiceKey = freshSale?.nfe_chave || undefined;
+      // nota do nosso emissor (produção, autorizada) primeiro; depois a chave antiga do Tiny
+      let resolvedInvoiceKey: string | undefined;
+      try {
+        const r = await nfeGet({ op: 'venda', id: sale.id });
+        const nota = (r?.notas || []).find((n: any) => n.ambiente === 1 && n.status === 'autorizada' && n.chave);
+        resolvedInvoiceKey = nota?.chave;
+      } catch { /* sem acesso à rota de notas: segue com a chave do Tiny */ }
+      if (!resolvedInvoiceKey) resolvedInvoiceKey = freshSale?.nfe_chave || undefined;
+      if (!resolvedInvoiceKey && !window.confirm('Esta venda ainda não tem nota fiscal autorizada.\n\nSe gerar a etiqueta agora, o Super Frete vai criar a Declaração de Conteúdo (DACE).\n\nGerar mesmo assim? (Para sair com a NF, cancele, emita a nota e gere a etiqueta depois.)')) return;
 
       const result = await generateShippingLabel({
         customer_name: sale.customer_name,
