@@ -10,6 +10,7 @@ import { nfeGet } from '../lib/nfeApi';
 import { selosPorVenda, Selo, notaTiny } from '../lib/nfeRegras';
 import Sales from './Sales';
 import { generateShippingLabel } from '../lib/superfrete';
+import { imprimirEtiquetaComNota } from '../lib/etiquetaNf';
 import { calculateCardFee, isLinkPix } from '../lib/cardFees';
 import { getTodayInBrazil, getYesterdayInBrazil, getLastMonthRangeInBrazil, getWeekRangeInBrazil } from '../lib/dateUtils';
 import { useErpRefresh } from '../lib/erpRefresh';
@@ -130,6 +131,7 @@ export default function SalesHistory({ focusSaleId = null }: { focusSaleId?: str
   const [searchTerm, setSearchTerm] = useState('');
   const [productFilter, setProductFilter] = useState('');
   const [debouncedProductFilter, setDebouncedProductFilter] = useState('');
+  const [printingNf, setPrintingNf] = useState<string | null>(null);
   const [generatingLabel, setGeneratingLabel] = useState<string | null>(null);
   const [visibleCount, setVisibleCount] = useState(PAGE_SIZE);
   const [whatsappSale, setWhatsappSale] = useState<Sale | null>(null);
@@ -1406,9 +1408,23 @@ export default function SalesHistory({ focusSaleId = null }: { focusSaleId?: str
                             )}
                           </button>
                         ) : (
+                          <>
                           <button onClick={() => window.open(sale.shipping_label_url, '_blank')} className="bg-green-600 hover:bg-green-700 px-4 py-2 rounded-lg transition-colors flex items-center gap-2 text-sm font-semibold">
                             <FileText size={16} />Ver Etiqueta
                           </button>
+                          <button
+                            onClick={async () => {
+                              setPrintingNf(sale.id);
+                              try { await imprimirEtiquetaComNota(sale); }
+                              catch (e) { alert('Não deu para montar a folha: ' + (e instanceof Error ? e.message : String(e))); }
+                              finally { setPrintingNf(null); }
+                            }}
+                            disabled={printingNf === sale.id}
+                            className="bg-orange-500 hover:bg-orange-600 disabled:bg-gray-600 text-black px-4 py-2 rounded-lg transition-colors flex items-center gap-2 text-sm font-semibold"
+                          >
+                            <FileText size={16} />{printingNf === sale.id ? 'Montando...' : 'Imprimir etiqueta + NF'}
+                          </button>
+                          </>
                         )}
                       </div>
                     </div>
