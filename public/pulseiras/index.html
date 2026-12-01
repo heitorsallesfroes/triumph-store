@@ -58,6 +58,11 @@ h2 em{font:500 13px Poppins,sans-serif;font-style:normal;color:var(--mut);letter
 .b[aria-pressed=false] .tick{display:flex;background:#fff;border:2px solid var(--or);color:var(--or);font-size:18px;line-height:1}
 .b[aria-pressed=false] .tick::before{content:"+"}
 body.full .b[aria-pressed=false] .tick{display:none}
+.modal.how{align-items:center;padding:0 20px}
+.modal.how .sheet{max-width:330px;border-radius:22px;text-align:center;padding:24px 22px 20px}
+.how .ic{font-size:40px;line-height:1;margin-bottom:6px}
+.how h3{margin-top:0}
+.how p b{color:var(--ink)}
 .hint{position:absolute;inset:0;pointer-events:none;display:flex;flex-direction:column;align-items:center;justify-content:center;border-radius:12px;box-shadow:0 0 0 3px var(--or);animation:ring 1.4s ease-in-out infinite}
 .hint .bub{background:#141414;color:#fff;font:700 12px Poppins,sans-serif;padding:5px 9px;border-radius:9px;white-space:nowrap;margin-bottom:4px}
 .hint .hand{font-size:34px;line-height:1;animation:tap 1.1s ease-in-out infinite;filter:drop-shadow(0 3px 4px rgba(0,0,0,.3))}
@@ -126,6 +131,13 @@ a.wa{display:flex;align-items:center;justify-content:center;gap:10px;background:
   <button class="go" id="go" disabled>Continuar</button>
 </div></div>
 
+<div class="modal how" id="how" hidden><div class="sheet" role="dialog" aria-labelledby="howt">
+  <div class="ic">👆</div>
+  <h3 id="howt">Escolha <span>tocando</span></h3>
+  <p>Toque nas <b>2 pulseiras</b> que você quer e depois em <b>Continuar</b>. Não precisa mandar print.</p>
+  <button class="next" id="howok" type="button">Entendi</button>
+</div></div>
+
 <div class="modal" id="pick" hidden><div class="sheet" role="dialog" aria-labelledby="pkt">
   <h3 id="pkt">Qual é o seu <span>relógio?</span></h3>
   <p>As pulseiras mudam de tamanho conforme o modelo.</p>
@@ -184,7 +196,7 @@ $('list').innerHTML=CATS.map(([k,n])=>{
   return `<section id="s-${k}"><h2>${n}<em>${its.length} cores</em></h2><div class="grid">${its.map(i=>
     `<button class="b" data-c="${i.code}" aria-pressed="false"><span class="tick"></span><img src="${IMG(i.code)}" alt="Pulseira ${n} ${i.name}" loading="lazy"><span class="n">${i.name}</span><span class="c">${n}</span></button>`).join('')}</div></section>`}).join('');
 sel=[];extra=0;stage='free';render();
-const fb=document.querySelector('.b');if(fb){const h=document.createElement('span');h.className='hint';h.innerHTML='<span class="bub">Toque aqui</span><span class="hand">👆</span>';fb.appendChild(h);}
+$('how').hidden=false;
 }
 
 function render(){
@@ -249,6 +261,7 @@ $('edit').onclick=()=>{$('fin').hidden=true};
 [$('up'),$('fin')].forEach(m=>m.addEventListener('click',e=>{if(e.target===m)m.hidden=true}));
 if(MOD)build();else $('pick').hidden=false;
 $('pick').addEventListener('click',e=>{const b=e.target.closest('[data-m]');if(!b)return;MOD=b.dataset.m;try{history.replaceState(null,'','/pulseiras/'+(MOD==='pro'?'4649mm':'42mm'))}catch(_){};$('pick').hidden=true;build();});
+$('howok').onclick=()=>{$('how').hidden=true};
 $('troca').onclick=()=>{$('pick').hidden=false};
 }
 </script>
