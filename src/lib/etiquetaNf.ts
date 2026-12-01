@@ -95,30 +95,48 @@ async function pdfDaEtiqueta(orderId: string): Promise<ArrayBuffer> {
 export async function imprimirEtiquetaComNota(venda: { id: string; shipping_label_url?: string | null }) {
   const orderId = (String(venda.shipping_label_url || '').match(/orders(?:%5B%5D|\[\])=([^&]+)/) || [])[1];
   if (!orderId) throw new Error('esta venda ainda não tem etiqueta do Super Frete');
-  const aba = window.open('', '_blank'); // abre já (o navegador bloqueia janela aberta depois de esperar)
-  try {
-    const r = await nfeGet({ op: 'venda', id: venda.id });
-    const nota = (r?.notas || []).find((x: any) => x.ambiente === 1 && x.status === 'autorizada');
-    if (!nota) throw new Error('esta venda não tem nota fiscal autorizada');
-    const [j, etiqueta] = await Promise.all([nfeGet({ op: 'xml', id: nota.id }), pdfDaEtiqueta(decodeURIComponent(orderId))]);
-    if (!j?.xml) throw new Error(j?.erro || 'XML da nota não encontrado');
-    const danfe = await danfeSimplificado(j.xml);
-    const { PDFDocument, rgb, LineCapStyle } = await import('pdf-lib');
-    const doc = await PDFDocument.create();
-    const page = doc.addPage([595.28, 841.89]);
-    const [pEtq] = await doc.embedPdf(etiqueta, [0]);
-    const [pDanfe] = await doc.embedPdf(danfe, [0]);
-    // a etiqueta do Super Frete já vem posicionada no canto de cima à esquerda da folha A4
-    page.drawPage(pEtq, { x: 0, y: 841.89 - pEtq.height, width: pEtq.width, height: pEtq.height });
-    const topo = 841.89 - 16; // alinhado com o topo da etiqueta
-    page.drawPage(pDanfe, { x: 302, y: topo - DH, width: DW, height: DH });
-    // linha de corte entre as duas
-    page.drawLine({ start: { x: 298, y: topo + 6 }, end: { x: 298, y: topo - DH - 6 }, thickness: 0.6, color: rgb(0.6, 0.6, 0.6), dashArray: [4, 3], lineCap: LineCapStyle.Round });
-    const bytes = await doc.save();
-    const url = URL.createObjectURL(new Blob([bytes as BlobPart], { type: 'application/pdf' }));
-    if (aba) aba.location.href = url; else window.open(url, '_blank');
-  } catch (e) {
-    if (aba) aba.close();
-    throw e;
-  }
+  const r = await nfeGet({ op: 'venda', id: venda.id });
+  const nota = (r?.notas || []).find((x: any) => x.ambiente === 1 && x.status === 'autorizada');
+  if (!nota) throw new Error('esta venda não tem nota fiscal autorizada');
+  const [j, etiqueta] = await Promise.all([nfeGet({ op: 'xml', id: nota.id }), pdfDaEtiqueta(decodeURIComponent(orderId))]);
+  if (!j?.xml) throw new Error(j?.erro || 'XML da nota não encontrado');
+  const danfe = await danfeSimplificado(j.xml);
+  const { PDFDocument, rgb, LineCapStyle } = await import('pdf-lib');
+  const doc = await PDFDocument.create();
+  const page = doc.addPage([595.28, 841.89]);
+  const [pEtq] = await doc.embedPdf(etiqueta, [0]);
+  const [pDanfe] = await doc.embedPdf(danfe, [0]);
+  // a etiqueta do Super Frete já vem posicionada no canto de cima à esquerda da folha A4
+  page.drawPage(pEtq, { x: 0, y: 841.89 - pEtq.height, width: pEtq.width, height: pEtq.height });
+  const topo = 841.89 - 16; // alinhado com o topo da etiqueta
+  page.drawPage(pDanfe, { x: 302, y: topo - DH, width: DW, height: DH });
+  // linha de corte entre as duas
+  page.drawLine({ start: { x: 298, y: topo + 6 }, end: { x: 298, y: topo - DH - 6 }, thickness: 0.6, color: rgb(0.6, 0.6, 0.6), dashArray: [4, 3], lineCap: LineCapStyle.Round });
+  const bytes = await doc.save();
+  mostrarPdf(new Blob([bytes as BlobPart], { type: 'application/pdf' }), `etiqueta-nf-${nota.numero || ''}.pdf`);
+}
+
+// mostra o PDF numa janela por cima do ERP (sem abrir aba nova: alguns navegadores bloqueiam ou abrem em branco)
+function mostrarPdf(blob: Blob, nome: string) {
+  const url = URL.createObjectURL(blob);
+  const fundo = document.createElement('div');
+  fundo.style.cssText = 'position:fixed;inset:0;z-index:9999;background:rgba(0,0,0,.7);display:flex;flex-direction:column;padding:16px;gap:10px';
+  const barra = document.createElement('div');
+  barra.style.cssText = 'display:flex;gap:8px;justify-content:flex-end';
+  const botao = (txt: string, cor: string, fn: () => void) => {
+    const b = document.createElement('button');
+    b.textContent = txt; b.onclick = fn;
+    b.style.cssText = `background:${cor};color:${cor === '#F5A72C' ? '#111' : '#fff'};border:0;border-radius:10px;padding:10px 18px;font-weight:700;cursor:pointer;font-size:14px`;
+    barra.appendChild(b);
+  };
+  const frame = document.createElement('iframe');
+  frame.src = url;
+  frame.style.cssText = 'flex:1;width:100%;border:0;border-radius:10px;background:#fff';
+  const fechar = () => { fundo.remove(); setTimeout(() => URL.revokeObjectURL(url), 1000); };
+  botao('🖨️ Imprimir', '#F5A72C', () => { try { frame.contentWindow?.focus(); frame.contentWindow?.print(); } catch { window.open(url, '_blank'); } });
+  botao('⬇️ Baixar', '#2563eb', () => { const a = document.createElement('a'); a.href = url; a.download = nome; a.click(); });
+  botao('Fechar', '#444', fechar);
+  fundo.appendChild(barra); fundo.appendChild(frame);
+  fundo.addEventListener('click', (e) => { if (e.target === fundo) fechar(); });
+  document.body.appendChild(fundo);
 }
