@@ -106,12 +106,16 @@ export async function imprimirEtiquetaComNota(venda: { id: string; shipping_labe
   page.drawLine({ start: { x: 30, y: corte }, end: { x: 565, y: corte }, thickness: 0.6, color: rgb(0.6, 0.6, 0.6), dashArray: [4, 3], lineCap: LineCapStyle.Round });
   const [pDanfe] = await doc.embedPdf(danfe, [0]);
   page.drawPage(pDanfe, { x: (595.28 - DW) / 2, y: corte - 16 - DH, width: DW, height: DH });
+  const cliente = (lerNota(j.xml).dest.nome || '').replace(/[\\/:*?"<>|]/g, '').trim();
+  const titulo = `Etiqueta de Envio - ${cliente || 'NF ' + (nota.numero || '')}`;
+  doc.setTitle(titulo);
   const bytes = await doc.save();
-  mostrarPdf(new Blob([bytes as BlobPart], { type: 'application/pdf' }), `etiqueta-nf-${nota.numero || ''}.pdf`);
+  mostrarPdf(new Blob([bytes as BlobPart], { type: 'application/pdf' }), titulo);
 }
 
 // mostra o PDF numa janela por cima do ERP (sem abrir aba nova: alguns navegadores bloqueiam ou abrem em branco)
-function mostrarPdf(blob: Blob, nome: string) {
+function mostrarPdf(blob: Blob, titulo: string) {
+  const nome = `${titulo}.pdf`;
   const url = URL.createObjectURL(blob);
   const fundo = document.createElement('div');
   fundo.style.cssText = 'position:fixed;inset:0;z-index:9999;background:rgba(0,0,0,.7);display:flex;flex-direction:column;padding:16px;gap:10px';
@@ -126,8 +130,15 @@ function mostrarPdf(blob: Blob, nome: string) {
   const frame = document.createElement('iframe');
   frame.src = url;
   frame.style.cssText = 'flex:1;width:100%;border:0;border-radius:10px;background:#fff';
-  const fechar = () => { fundo.remove(); setTimeout(() => URL.revokeObjectURL(url), 1000); };
-  botao('🖨️ Imprimir', '#F5A72C', () => { try { frame.contentWindow?.focus(); frame.contentWindow?.print(); } catch { window.open(url, '_blank'); } });
+  const tituloOriginal = document.title;
+  document.title = titulo;
+  const fechar = () => { document.title = tituloOriginal; fundo.remove(); setTimeout(() => URL.revokeObjectURL(url), 1000); };
+  botao('🖨️ Imprimir', '#F5A72C', () => {
+    // o "Salvar como PDF" do Chrome usa o título da página como nome do arquivo
+    const antes = document.title; document.title = titulo;
+    setTimeout(() => { document.title = antes; }, 60000);
+    try { frame.contentWindow?.focus(); frame.contentWindow?.print(); } catch { window.open(url, '_blank'); }
+  });
   botao('⬇️ Baixar', '#2563eb', () => { const a = document.createElement('a'); a.href = url; a.download = nome; a.click(); });
   botao('Fechar', '#444', fechar);
   fundo.appendChild(barra); fundo.appendChild(frame);
