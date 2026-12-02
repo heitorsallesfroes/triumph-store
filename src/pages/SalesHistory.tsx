@@ -112,6 +112,17 @@ interface Sale {
 const SALE_ID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 // focusSaleId: link da extensão (?pagina=historico&venda=<id>): abre, rola até a venda e realça por alguns segundos
+// monta uma expressão regular que ignora acento e maiúscula/minúscula (para o filtro imatch do Supabase)
+const ACENTOS: Record<string, string> = { a: 'aáàâãä', e: 'eéèêë', i: 'iíìîï', o: 'oóòôõö', u: 'uúùûü', c: 'cç', n: 'nñ' };
+function buscaSemAcento(termo: string) {
+  const base = termo.trim().normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+  return base.split('').map((ch) => {
+    if (ACENTOS[ch]) return `[${ACENTOS[ch]}${ACENTOS[ch].toUpperCase()}]`;
+    if (/[.*+?^${}()|[\]\\"]/.test(ch)) return '.'; // caractere especial vira "qualquer um"
+    return ch;
+  }).join('');
+}
+
 export default function SalesHistory({ focusSaleId = null }: { focusSaleId?: string | null } = {}) {
   const [sales, setSales] = useState<Sale[]>([]);
   const [filteredSales, setFilteredSales] = useState<Sale[]>([]);
@@ -348,7 +359,11 @@ export default function SalesHistory({ focusSaleId = null }: { focusSaleId?: str
         if (statusFilter !== 'all') query = query.eq('status', statusFilter);
         if (deliveryTypeFilter !== 'all') query = query.eq('delivery_type', deliveryTypeFilter);
         if (deliveryTypeFilter === 'motoboy' && motoboyFilter !== 'all') query = query.eq('motoboy_id', motoboyFilter);
-        if (searchTerm) query = query.or(`customer_name.ilike.%${searchTerm}%,neighborhood.ilike.%${searchTerm}%,city.ilike.%${searchTerm}%`);
+        if (searchTerm.trim()) {
+          // busca ignorando acento: "julia" acha "Júlia" (e "júlia" acha "Julia")
+          const pat = buscaSemAcento(searchTerm);
+          query = query.or(`customer_name.imatch."${pat}",neighborhood.imatch."${pat}",city.imatch."${pat}"`);
+        }
         if (startDate) query = query.gte('sale_date', `${startDate}T00:00:00`);
         if (endDate) query = query.lte('sale_date', `${endDate}T23:59:59`);
         return query;
