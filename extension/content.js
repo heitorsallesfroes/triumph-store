@@ -4557,7 +4557,9 @@
     // 2.16.9: quem subiu para o topo? (envio para a conversa aberta: tem que ser ela; senão é mensagem de cliente)
     let topIsOther = false;
     if (lk.toOpen && lkOpen(now)) {
-      const rows = lkRows(pane).sort((a, b) => a.getBoundingClientRect().top - b.getBoundingClientRect().top);
+      // 2.21.2: conversas fixadas ficam sempre no topo: quem "subiu" é a 1ª conversa NÃO fixada
+      const rows = lkRows(pane).sort((a, b) => a.getBoundingClientRect().top - b.getBoundingClientRect().top)
+        .filter((r) => !r.querySelector('[data-icon^="pinned"], [data-icon*="pin-"], [data-icon="pin"]'));
       const sel = lkSelected(rows);
       topIsOther = !!sel && !!rows[0] && rows[0] !== sel;
     }
