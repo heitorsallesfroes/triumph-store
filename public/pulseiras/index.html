@@ -255,6 +255,8 @@ function openFin(){
   $('sum').innerHTML=sel.map((c,i)=>{const it=byCode(c);return `<li><img src="${IMG(it.code)}" alt=""><div><div>${it.name}</div><div class="k">${catName(it.cat)} • ${it.code}</div></div><span class="tag">${i<FREE?'Kit':'Extra'}</span></li>`}).join('');
   $('tot').innerHTML=extra?`<span>Extras</span><span>${brl(OFFER[extra])}</span>`:`<span>Pulseiras do kit</span><span>Incluídas</span>`;
   upd();$('fin').hidden=false;
+  // deixa a foto da prévia pronta no servidor antes do WhatsApp buscar (a 1ª geração leva ~1 s)
+  try{fetch(`/p/${sel.join('-')}/foto.jpg`,{mode:'no-cors'}).catch(()=>{})}catch(e){}
 }
 function upd(){$('wa').href='https://wa.me/'+WHATS+'?text='+encodeURIComponent(msg())}
 $('edit').onclick=()=>{$('fin').hidden=true};
