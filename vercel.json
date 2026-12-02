@@ -13,6 +13,10 @@
       "destination": "/pulseiras/index.html"
     },
     {
+      "source": "/p/:c/foto.jpg",
+      "destination": "/api/pulseiras?c=:c&img=1"
+    },
+    {
       "source": "/p/:c",
       "destination": "/api/pulseiras?c=:c"
     }

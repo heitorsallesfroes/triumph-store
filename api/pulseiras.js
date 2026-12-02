@@ -45,7 +45,7 @@ function pagina(codigos, host) {
 <title>Pulseiras escolhidas</title><meta name="robots" content="noindex">
 <meta property="og:type" content="website"><meta property="og:site_name" content="Triumph Store">
 <meta property="og:title" content="Pulseiras escolhidas"><meta property="og:description" content="${esc(lista)}">
-<meta property="og:url" content="${esc(url)}"><meta property="og:image" content="${esc(url)}?img=2">
+<meta property="og:url" content="${esc(url)}"><meta property="og:image" content="${esc(url)}/foto.jpg"><meta property="og:image:secure_url" content="${esc(url)}/foto.jpg"><meta property="og:image:alt" content="Pulseiras escolhidas">
 <meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:type" content="image/jpeg">
 <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Poppins:wght@400;600&display=swap" rel="stylesheet">
 <style>*{box-sizing:border-box}body{margin:0;background:#0c0c0e;color:#fff;font:16px/1.4 Poppins,system-ui,sans-serif;padding:28px 16px 40px;text-align:center}
@@ -63,10 +63,10 @@ export default function handler(req, res) {
   if (req.query.img) {
     if (!codigos.length) { res.statusCode = 404; return res.end('sem pulseiras'); }
     res.setHeader('Content-Type', 'image/jpeg');
-    res.setHeader('Cache-Control', 'public, max-age=31536000, immutable');
+    res.setHeader('Cache-Control', 'public, max-age=31536000, s-maxage=31536000, immutable');
     return res.end(montarImagem(codigos));
   }
   res.setHeader('Content-Type', 'text/html; charset=utf-8');
-  res.setHeader('Cache-Control', 'public, max-age=300');
+  res.setHeader('Cache-Control', 'public, max-age=300, s-maxage=86400');
   return res.end(pagina(codigos, req.headers['x-forwarded-host'] || req.headers.host || 'triumph-store.vercel.app'));
 }
