@@ -4557,13 +4557,15 @@
     // 2.16.9: quem subiu para o topo? (envio para a conversa aberta: tem que ser ela; senão é mensagem de cliente)
     let topIsOther = false;
     if (lk.toOpen && lkOpen(now)) {
-      // 2.21.2: conversas fixadas ficam sempre no topo: quem "subiu" é a 1ª conversa NÃO fixada
-      const rows = lkRows(pane).sort((a, b) => a.getBoundingClientRect().top - b.getBoundingClientRect().top)
-        .filter((r) => !r.querySelector('[data-icon^="pinned"], [data-icon*="pin-"], [data-icon="pin"]'));
+      // 2.21.3: quem subiu para o topo? A conversa aberta tem que estar logo no começo da lista (até 3 fixadas acima
+      // dela). Se ela nem está desenhada (lista virtual), vale como nossa: restaura.
+      const rows = lkRows(pane);
       const sel = lkSelected(rows);
-      topIsOther = !!sel && !!rows[0] && rows[0] !== sel;
+      if (sel) topIsOther = sel.getBoundingClientRect().top - pane.getBoundingClientRect().top > lkRowH(pane) * 3.6;
     }
-    if (!E2P.listShouldRestore({ enabled: pz.prefs.keepListPos, now, armAt: lk.armAt, userAt: lk.userAt, scrollTop: pane.scrollTop, saved: lk.saved, restores: lk.restores, holding: lk.holding > 0, holdUntil: lk.holdUntil, topIsOther })) return;
+    const lkOk = E2P.listShouldRestore({ enabled: pz.prefs.keepListPos, now, armAt: lk.armAt, userAt: lk.userAt, scrollTop: pane.scrollTop, saved: lk.saved, restores: lk.restores, holding: lk.holding > 0, holdUntil: lk.holdUntil, topIsOther });
+    if (lk.armAt && pane.scrollTop <= 8) console.debug('[Triumph lista]', { ok: lkOk, saved: lk.saved, armado: now - lk.armAt, mexeu: lk.userAt >= lk.armAt, segurando: lk.holding, topIsOther, voltas: lk.restores });
+    if (!lkOk) return;
     lk.restores++;
     const to = E2P.listRestoreTarget({ saved: lk.saved, rowH: lkRowH(pane), scrollHeight: pane.scrollHeight, clientHeight: pane.clientHeight, shift: !lk.shifted });
     lk.shifted = true;
