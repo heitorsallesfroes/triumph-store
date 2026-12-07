@@ -13,6 +13,14 @@
       "destination": "/pulseiras/index.html"
     },
     {
+      "source": "/checkout/:m(ultra)",
+      "destination": "/pulseiras/index.html"
+    },
+    {
+      "source": "/checkout/:m(ultra)/",
+      "destination": "/pulseiras/index.html"
+    },
+    {
       "source": "/p/:c/foto.jpg",
       "destination": "/api/pulseiras?c=:c&img=1"
     },

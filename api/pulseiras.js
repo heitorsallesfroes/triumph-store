@@ -12,7 +12,7 @@ const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&
 const codigosDe = (q) => String(q || '').toUpperCase().split(/[-,\s]+/).filter((c) => ITENS[c]).slice(0, 6);
 
 function montarImagem(codigos) {
-  const base = ler('base');
+  const base = ler(codigos.some((c) => c.startsWith('UL')) ? 'base_pedido' : 'base');
   const W = base.width, H = base.height, out = Buffer.from(base.data);
   const cards = codigos.map(ler);
   const cw = 250, ch = 330, gap = 24;
@@ -37,15 +37,16 @@ function montarImagem(codigos) {
 }
 
 function pagina(codigos, host) {
+  const titulo = codigos.some((c) => c.startsWith('UL')) ? 'Seu pedido' : 'Pulseiras escolhidas';
   const lista = codigos.map((c) => `${ITENS[c].cat} ${ITENS[c].nome}`).join(' + ');
   const slug = codigos.join('-');
   const url = `https://${host}/p/${slug}`;
   const cards = codigos.map((c) => `<figure><img src="/pulseiras/img/${c}.webp" alt="${esc(ITENS[c].cat + ' ' + ITENS[c].nome)}"><figcaption><b>${esc(ITENS[c].nome)}</b><span>${esc(ITENS[c].cat)} · ${c}</span></figcaption></figure>`).join('');
   return `<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Pulseiras escolhidas</title><meta name="robots" content="noindex">
+<title>${titulo}</title><meta name="robots" content="noindex">
 <meta property="og:type" content="website"><meta property="og:site_name" content="Triumph Store">
-<meta property="og:title" content="Pulseiras escolhidas"><meta property="og:description" content="${esc(lista)}">
-<meta property="og:url" content="${esc(url)}"><meta property="og:image" content="${esc(url)}/foto.jpg"><meta property="og:image:secure_url" content="${esc(url)}/foto.jpg"><meta property="og:image:alt" content="Pulseiras escolhidas">
+<meta property="og:title" content="${titulo}"><meta property="og:description" content="${esc(lista)}">
+<meta property="og:url" content="${esc(url)}"><meta property="og:image" content="${esc(url)}/foto.jpg"><meta property="og:image:secure_url" content="${esc(url)}/foto.jpg"><meta property="og:image:alt" content="${titulo}">
 <meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:type" content="image/jpeg">
 <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Poppins:wght@400;600&display=swap" rel="stylesheet">
 <style>*{box-sizing:border-box}body{margin:0;background:#0c0c0e;color:#fff;font:16px/1.4 Poppins,system-ui,sans-serif;padding:28px 16px 40px;text-align:center}
@@ -54,7 +55,7 @@ main{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,220px));jus
 figure{margin:0;background:#fff;color:#141414;border-radius:18px;padding:10px}figure img{width:100%;aspect-ratio:1;object-fit:contain;display:block}
 figcaption b{display:block;font-size:16px}figcaption span{color:#777;font-size:13px}
 a{display:inline-block;margin-top:26px;color:#F5A72C}</style></head><body>
-<div class="br">TRIUMPH STORE</div><h1>Pulseiras escolhidas</h1><main>${cards || '<p>Nenhuma pulseira encontrada.</p>'}</main>
+<div class="br">TRIUMPH STORE</div><h1>${titulo}</h1><main>${cards || '<p>Nenhuma pulseira encontrada.</p>'}</main>
 <a href="/pulseiras/">Ver o catálogo completo</a></body></html>`;
 }
 
