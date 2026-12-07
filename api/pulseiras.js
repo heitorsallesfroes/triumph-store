@@ -12,7 +12,7 @@ const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&
 const codigosDe = (q) => String(q || '').toUpperCase().split(/[-,\s]+/).filter((c) => ITENS[c]).slice(0, 6);
 
 function montarImagem(codigos) {
-  const base = ler(codigos.some((c) => c.startsWith('UL')) ? 'base_pedido' : 'base');
+  const base = ler(codigos.some((c) => /^(UL|PR|MN)\d/.test(c)) ? 'base_pedido' : 'base');
   const W = base.width, H = base.height, out = Buffer.from(base.data);
   const cards = codigos.map(ler);
   const cw = 250, ch = 330, gap = 24;
@@ -37,7 +37,7 @@ function montarImagem(codigos) {
 }
 
 function pagina(codigos, host) {
-  const titulo = codigos.some((c) => c.startsWith('UL')) ? 'Seu pedido' : 'Pulseiras escolhidas';
+  const titulo = codigos.some((c) => /^(UL|PR|MN)\d/.test(c)) ? 'Seu pedido' : 'Pulseiras escolhidas';
   const lista = codigos.map((c) => `${ITENS[c].cat} ${ITENS[c].nome}`).join(' + ');
   const slug = codigos.join('-');
   const url = `https://${host}/p/${slug}`;

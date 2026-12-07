@@ -13,11 +13,11 @@
       "destination": "/pulseiras/index.html"
     },
     {
-      "source": "/checkout/:m(ultra)",
+      "source": "/checkout/:m(ultra|pro)",
       "destination": "/pulseiras/index.html"
     },
     {
-      "source": "/checkout/:m(ultra)/",
+      "source": "/checkout/:m(ultra|pro)/",
       "destination": "/pulseiras/index.html"
     },
     {

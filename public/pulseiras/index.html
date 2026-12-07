@@ -82,6 +82,7 @@ body.full .b[aria-pressed=false] .tick{display:none}
 [hidden]{display:none!important}
 .cor{padding-top:18px}
 .cor .cg{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:10px}
+.cor .cg.n3{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.cg.n3 .wl{padding:10px 8px;gap:6px}.cg.n3 .dot{display:none}.cg.n3 b{font-size:14px}.cg.n3 small{font-size:11px}
 .w{display:flex;flex-direction:column;background:#fff;border:2px solid var(--line);border-radius:18px;overflow:hidden;cursor:pointer;font:inherit;color:#141414;padding:0;text-align:left;position:relative}
 .w img{width:100%;aspect-ratio:1;object-fit:cover;display:block}
 .w .wl{display:flex;align-items:center;gap:10px;padding:12px 14px}
@@ -193,7 +194,8 @@ const ALLCATS=[['oceano','Oceano'],['trail','Trail Loop'],['alpina','Loop Alpina
 const MODELOS={mini:'Series 11 Mini 42mm',pro:'Series 11 Pro 46mm / Ultra 49mm'};
 let MOD=(location.pathname.match(/\/pulseiras\/(42mm|4649mm|mini|proultra|pro)/)||[])[1]||new URLSearchParams(location.search).get('m');
 // 🛒 Checkout por modelo (/checkout/ultra): escolhe a cor do relógio e depois as pulseiras
-const CHECKOUTS={ultra:{nome:'Ultra Series 11',curto:'Ultra 11',mm:'49mm',mod:'pro',cores:[{code:'UL1',name:'Preto Meia-noite',dot:'#141414',vem:'Oceano Meia-noite'},{code:'UL2',name:'Prata Titanium',dot:'#d9d9d6',vem:'Oceano Starlight'}]}};
+const CHECKOUTS={ultra:{nome:'Ultra Series 11',curto:'Ultra 11',mm:'49mm',mod:'pro',cores:[{code:'UL1',name:'Preto Meia-noite',dot:'#141414',vem:'Oceano Meia-noite'},{code:'UL2',name:'Prata Titanium',dot:'#d9d9d6',vem:'Oceano Starlight'}]},
+  pro:{nome:'Pro Series 11',curto:'Pro 11',mm:'46mm',mod:'pro',cores:[{code:'PR1',name:'Preto',dot:'#141414',vem:'Lisa Preta'},{code:'PR2',name:'Prata',dot:'#d9d9d6',vem:'Lisa Branca'},{code:'PR3',name:'Rose Gold',dot:'#e7b9a6',vem:'Lisa Rose'}]}};
 const CK=CHECKOUTS[(location.pathname.match(/\/checkout\/([a-z]+)/)||[])[1]];
 if(CK)MOD=CK.mod;
 let watch=null;
@@ -225,7 +227,7 @@ if(CK){
   document.querySelector('h1').innerHTML=`Monte seu <span>${CK.curto}</span>`;
   document.querySelector('.mod').hidden=true;
   $('cor').hidden=false;
-  $('cg').innerHTML=CK.cores.map(c=>`<button class="w" data-w="${c.code}" aria-pressed="false"><span class="ok">✓</span><img src="${IMG(c.code)}" alt="${CK.nome} ${c.name}"><span class="wl"><span class="dot" style="background:${c.dot}"></span><span><b>${c.name}</b><small>Já vem com a pulseira <strong>${c.vem}</strong></small></span></span></button>`).join('');
+  $('cg').className='cg n'+CK.cores.length;$('cg').innerHTML=CK.cores.map(c=>`<button class="w" data-w="${c.code}" aria-pressed="false"><span class="ok">✓</span><img src="${IMG(c.code)}" alt="${CK.nome} ${c.name}"><span class="wl"><span class="dot" style="background:${c.dot}"></span><span><b>${c.name}</b><small>Já vem com a pulseira <strong>${c.vem}</strong></small></span></span></button>`).join('');
   $('howt').innerHTML='Monte o seu <span>pedido</span>';
   $('how').querySelector('p').innerHTML=`Toque na <b>cor do relógio</b> e depois nas <b>2 pulseiras</b> do seu kit. No final a mensagem vai pronta pro WhatsApp.`;
 }
