@@ -1,0 +1,1392 @@
+{
+ "loja": {
+  "nome": "Triumph Store",
+  "whatsapp": "5521980921808",
+  "endereco": "Rua Quinze de Novembro, 106 – Sala 908 (Rink Plaza Offices) – Centro, Niterói/RJ",
+  "horario": {
+   "1": [
+    "09:00",
+    "18:00"
+   ],
+   "2": [
+    "09:00",
+    "18:00"
+   ],
+   "3": [
+    "09:00",
+    "18:00"
+   ],
+   "4": [
+    "09:00",
+    "18:00"
+   ],
+   "5": [
+    "09:00",
+    "18:00"
+   ],
+   "6": [
+    "09:00",
+    "14:00"
+   ]
+  },
+  "horario_texto": "Seg a sex 9h às 18h · Sáb 9h às 14h",
+  "entrega_hoje": "Entrega hoje em Niterói, São Gonçalo, Maricá, Itaboraí, Centro do Rio, Zona Sul e Zona Norte",
+  "entrega_areas": "Niterói, SG, Maricá, Itaboraí, Centro, Zona Sul e Zona Norte do Rio",
+  "corte": "16h",
+  "entrega_sedex": "Envio por SEDEX grátis para todo o estado do Rio de Janeiro",
+  "maps": "https://www.google.com/maps/place/Triumph+Store+Smartwatches/@-22.8965506,-43.1216002,17z/data=!3m1!4b1!4m6!3m5!1s0x998346b2442fd7:0x33755a332363bf3c!8m2!3d-22.8965506!4d-43.1216002",
+  "google_url": "https://www.google.com/maps/place/Triumph+Store+Smartwatches/@-22.8965506,-43.1216002,17z/data=!4m8!3m7!1s0x998346b2442fd7:0x33755a332363bf3c!8m2!3d-22.8965506!4d-43.1216002!9m1!1b1",
+  "google_nota": "5,0",
+  "google_total": "518",
+  "foto": "/loja/img/p/series-11-ultra-49mm-4.webp"
+ },
+ "avisos": [
+  "🚚 <b>Entrega HOJE</b> em Niterói, SG e Rio",
+  "💳 <b>10x sem juros</b> ou desconto no Pix",
+  "⭐ <b>5,0 no Google</b> · mais de 500 avaliações",
+  "🎁 <b>Kit de brindes</b> na linha Series 11"
+ ],
+ "hero": {
+  "selo": "Lançamento Series 11",
+  "titulo": "O smartwatch <em>completo</em> com kit de brindes",
+  "texto": "Responde WhatsApp, faz ligações e monitora sua saúde. Vem com fone Bluetooth, 3 pulseiras, case e película. Entrega hoje em Niterói e no Rio.",
+  "parcelas": 10,
+  "parcela": 32.7,
+  "pix": 307,
+  "imagem": "/loja/img/hero.jpg"
+ },
+ "videos": [
+  {
+   "titulo": "Series 11 Mini: o modelo delicado",
+   "src": "/loja/vid/mini.mp4",
+   "capa": "/loja/vid/mini.jpg",
+   "link": "/loja/produto/series-11-mini-42mm",
+   "cta": "Ver o Series 11 Mini"
+  },
+  {
+   "titulo": "Na bancada: os 3 Series 11",
+   "src": "/loja/vid/suporte.mp4",
+   "capa": "/loja/vid/suporte.jpg",
+   "link": "/loja#series-11",
+   "cta": "Ver linha Series 11"
+  },
+  {
+   "titulo": "Todas as cores",
+   "src": "/loja/vid/madeirinha.mp4",
+   "capa": "/loja/vid/madeirinha.jpg",
+   "link": "/loja#series-11",
+   "cta": "Ver cores"
+  },
+  {
+   "titulo": "No pulso: qual tamanho é o seu?",
+   "src": "/loja/vid/pulsos.mp4",
+   "capa": "/loja/vid/pulsos.jpg",
+   "link": "/loja#series-11",
+   "cta": "Ver tamanhos"
+  }
+ ],
+ "colecoes": [
+  {
+   "slug": "series-11",
+   "nome": "Series 11",
+   "desc": "Lançamento com kit completo de brindes"
+  },
+  {
+   "slug": "redondos",
+   "nome": "Modelos redondos",
+   "desc": "Design clássico, do minimalista ao robusto"
+  },
+  {
+   "slug": "gps",
+   "nome": "Esportivos com GPS",
+   "desc": "GPS integrado, Strava e resistência à água"
+  }
+ ],
+ "produtos": [
+  {
+   "slug": "series-11-ultra-49mm",
+   "nome": "Series 11 Ultra 49mm",
+   "colecao": "series-11",
+   "ordem": 0,
+   "resumo": "Ideal p/ pulsos maiores",
+   "tags": [
+    "Lançamento",
+    "Kit de brindes"
+   ],
+   "de": 389,
+   "cartao": 327.0,
+   "parcelas": 10,
+   "pix": 307.0,
+   "cores": [
+    {
+     "nome": "Titanium",
+     "hex": "#cfcac0",
+     "code": "UL2",
+     "fotos": [
+      "/loja/img/p/series-11-ultra-49mm-3.webp"
+     ]
+    },
+    {
+     "nome": "Meia-noite",
+     "hex": "#1b1b1b",
+     "code": "UL1",
+     "fotos": [
+      "/loja/img/p/series-11-ultra-49mm-2.webp"
+     ]
+    }
+   ],
+   "fotos": [
+    "/loja/img/p/series-11-ultra-49mm-1.webp",
+    "/loja/img/p/series-11-ultra-49mm-2.webp",
+    "/loja/img/p/series-11-ultra-49mm-3.webp",
+    "/loja/img/p/series-11-ultra-49mm-4.webp",
+    "/loja/img/p/series-11-ultra-49mm-5.webp",
+    "/loja/img/p/series-11-ultra-49mm-6.webp"
+   ],
+   "intro": "Lançamento ideal p/ pulsos maiores",
+   "destaques": [
+    "Tela super infinita",
+    "Nova função de responder WhatsApp — Envio áudios, textos, emoji e frases prontas com o smartwatch — Escute áudios do WhatsApp",
+    "Notificações completas das redes sociais e aplicativos",
+    "Armazenamento interno para fotos e músicas",
+    "Gravador de voz"
+   ],
+   "inclui": [
+    "Smartwatch",
+    "Pulseira silicone oceano original",
+    "Carregador por indução",
+    "Garantia",
+    "Suporte pós venda"
+   ],
+   "specs": [
+    "Tela SUPER INFINITA",
+    "Nova função de responder WhatsApp — Envio áudios, textos, emoji e frases prontas com o smartwatch — Escute áudios do WhatsApp",
+    "Notificações completas das redes sociais e aplicativos",
+    "Armazenamento interno para fotos e músicas",
+    "Gravador de voz",
+    "Faz e recebe ligações",
+    "Diversos modos esportivos",
+    "Compatível com IOS e Android",
+    "Sistema MicroOS11",
+    "Chat GPT",
+    "Monitor de batimentos cardíacos",
+    "Monitor de pressão arterial",
+    "Monitor de oxigênio no sangue",
+    "Monitor de sono",
+    "Monitor de sedentarismo",
+    "Monitor de passos",
+    "Personaliza foto de fundo — Coloque suas fotos ou até mesmo vídeo de fundo no smartwatch — +200 fundos no aplicativo",
+    "Função Always On Display",
+    "Ilha dinâmica",
+    "Carregamento por indução",
+    "Troca pulseiras (Possui as travas na traseira)",
+    "Coroa giratória funcional e integrativa ao sistema",
+    "Bloqueio de tela por senha",
+    "6 estilos de menu",
+    "Calculadora",
+    "Lanterna",
+    "Modo massagem",
+    "Previsão do tempo",
+    "Treino de respiração",
+    "Assistente de voz (Siri e Google)",
+    "Cronômetro",
+    "Music Player",
+    "Controle remoto da câmera do celular",
+    "Contagem regressiva",
+    "Função Drenagem",
+    "Rastreamento do ciclo menstrual feminino"
+   ],
+   "aviso": "Os medidores de saúde desse modelo são sensores de uso recreativo, sendo que a medição apresenta valores aproximados ou distorcidos da realidade. Não recomendamos o uso desses dispositivos para propósitos medicinais e/ou profissionais de qualquer natureza.",
+   "checkout": "/checkout/ultra",
+   "brindes": [
+    {
+     "i": "fone",
+     "t": "Fone Bluetooth"
+    },
+    {
+     "i": "pulseira",
+     "t": "3 pulseiras com o relógio"
+    },
+    {
+     "i": "case",
+     "t": "Case de proteção"
+    },
+    {
+     "i": "pelicula",
+     "t": "Película de proteção"
+    },
+    {
+     "i": "garantia",
+     "t": "Garantia premium"
+    },
+    {
+     "i": "entrega",
+     "t": "Entrega grátis"
+    }
+   ]
+  },
+  {
+   "slug": "series-11-pro-46mm",
+   "nome": "Series 11 Pro 46mm",
+   "colecao": "series-11",
+   "ordem": 1,
+   "resumo": "Ideal p/ pulsos médios",
+   "tags": [
+    "Lançamento",
+    "Kit de brindes"
+   ],
+   "de": 389,
+   "cartao": 327.0,
+   "parcelas": 10,
+   "pix": 307.0,
+   "cores": [
+    {
+     "nome": "Preto",
+     "hex": "#1b1b1b",
+     "code": "PR1",
+     "fotos": [
+      "/loja/img/p/series-11-pro-46mm-2.webp"
+     ]
+    },
+    {
+     "nome": "Prata",
+     "hex": "#d9d9d6",
+     "code": "PR2",
+     "fotos": [
+      "/loja/img/p/series-11-pro-46mm-3.webp"
+     ]
+    },
+    {
+     "nome": "Rose Gold",
+     "hex": "#e7b9a6",
+     "code": "PR3",
+     "fotos": [
+      "/loja/img/p/series-11-pro-46mm-4.webp"
+     ]
+    }
+   ],
+   "fotos": [
+    "/loja/img/p/series-11-pro-46mm-1.webp",
+    "/loja/img/p/series-11-pro-46mm-2.webp",
+    "/loja/img/p/series-11-pro-46mm-3.webp",
+    "/loja/img/p/series-11-pro-46mm-4.webp",
+    "/loja/img/p/series-11-pro-46mm-5.webp",
+    "/loja/img/p/series-11-pro-46mm-6.webp",
+    "/loja/img/p/series-11-pro-46mm-7.webp"
+   ],
+   "intro": "Lançamento ideal p/ pulsos intermediários",
+   "destaques": [
+    "Tela super infinita",
+    "Nova função de responder WhatsApp — Envio áudios, textos, emoji e frases prontas com o smartwatch — Escute áudios do WhatsApp",
+    "Notificações completas das redes sociais e aplicativos",
+    "Armazenamento interno para fotos e músicas",
+    "Gravador de voz"
+   ],
+   "inclui": [
+    "Smartwatch",
+    "Pulseira silicone lisa original",
+    "Carregador por indução",
+    "Garantia",
+    "Suporte pós venda"
+   ],
+   "specs": [
+    "Tela SUPER INFINITA",
+    "Nova função de responder WhatsApp — Envio áudios, textos, emoji e frases prontas com o smartwatch — Escute áudios do WhatsApp",
+    "Notificações completas das redes sociais e aplicativos",
+    "Armazenamento interno para fotos e músicas",
+    "Gravador de voz",
+    "Faz e recebe ligações",
+    "Diversos modos esportivos",
+    "Compatível com IOS e Android",
+    "Sistema MicroOS11",
+    "Chat GPT",
+    "Monitor de batimentos cardíacos",
+    "Monitor de pressão arterial",
+    "Monitor de oxigênio no sangue",
+    "Monitor de sono",
+    "Monitor de sedentarismo",
+    "Monitor de passos",
+    "Personaliza foto de fundo — Coloque suas fotos ou até mesmo vídeo de fundo no smartwatch — +200 fundos no aplicativo",
+    "Função Always On Display",
+    "Ilha dinâmica",
+    "Carregamento por indução",
+    "Troca pulseiras (Possui as travas na traseira)",
+    "Coroa giratória funcional e integrativa ao sistema",
+    "Bloqueio de tela por senha",
+    "6 estilos de menu",
+    "Calculadora",
+    "Lanterna",
+    "Modo massagem",
+    "Previsão do tempo",
+    "Treino de respiração",
+    "Assistente de voz (Siri e Google)",
+    "Cronômetro",
+    "Music Player",
+    "Controle remoto da câmera do celular",
+    "Contagem regressiva",
+    "Função Drenagem",
+    "Rastreamento do ciclo menstrual feminino"
+   ],
+   "aviso": "Os medidores de saúde desse modelo são sensores de uso recreativo, sendo que a medição apresenta valores aproximados ou distorcidos da realidade. Não recomendamos o uso desses dispositivos para propósitos medicinais e/ou profissionais de qualquer natureza.",
+   "checkout": "/checkout/pro",
+   "brindes": [
+    {
+     "i": "fone",
+     "t": "Fone Bluetooth"
+    },
+    {
+     "i": "pulseira",
+     "t": "3 pulseiras com o relógio"
+    },
+    {
+     "i": "case",
+     "t": "Case de proteção"
+    },
+    {
+     "i": "pelicula",
+     "t": "Película de proteção"
+    },
+    {
+     "i": "garantia",
+     "t": "Garantia premium"
+    },
+    {
+     "i": "entrega",
+     "t": "Entrega grátis"
+    }
+   ]
+  },
+  {
+   "slug": "series-11-mini-42mm",
+   "nome": "Series 11 Mini 42mm",
+   "colecao": "series-11",
+   "ordem": 2,
+   "resumo": "Ideal p/ pulsos finos",
+   "tags": [
+    "Lançamento",
+    "Kit de brindes"
+   ],
+   "de": 389,
+   "cartao": 327.0,
+   "parcelas": 10,
+   "pix": 307.0,
+   "cores": [
+    {
+     "nome": "Preto",
+     "hex": "#1b1b1b",
+     "code": "MN1",
+     "fotos": [
+      "/loja/img/p/series-11-mini-42mm-3.webp"
+     ]
+    },
+    {
+     "nome": "Prata",
+     "hex": "#d9d9d6",
+     "code": "MN2",
+     "fotos": [
+      "/loja/img/p/series-11-mini-42mm-2.webp"
+     ]
+    },
+    {
+     "nome": "Rose Gold",
+     "hex": "#e7b9a6",
+     "code": "MN3",
+     "fotos": [
+      "/loja/img/p/series-11-mini-42mm-4.webp"
+     ]
+    }
+   ],
+   "fotos": [
+    "/loja/img/p/series-11-mini-42mm-1.webp",
+    "/loja/img/p/series-11-mini-42mm-2.webp",
+    "/loja/img/p/series-11-mini-42mm-3.webp",
+    "/loja/img/p/series-11-mini-42mm-4.webp",
+    "/loja/img/p/series-11-mini-42mm-5.webp",
+    "/loja/img/p/series-11-mini-42mm-6.webp",
+    "/loja/img/p/series-11-mini-42mm-7.webp"
+   ],
+   "intro": "Lançamento ideal p/ pulsos finos",
+   "destaques": [
+    "Tela super infinita",
+    "Nova função de responder WhatsApp — Envio áudios, textos, emoji e frases prontas com o smartwatch — Escute áudios do WhatsApp",
+    "Notificações completas das redes sociais e aplicativos",
+    "Armazenamento interno para fotos e músicas",
+    "Gravador de voz"
+   ],
+   "inclui": [
+    "Smartwatch",
+    "Pulseira silicone lisa original",
+    "Carregador por indução",
+    "Garantia",
+    "Suporte pós venda"
+   ],
+   "specs": [
+    "Tela SUPER INFINITA",
+    "Nova função de responder WhatsApp — Envio áudios, textos, emoji e frases prontas com o smartwatch — Escute áudios do WhatsApp",
+    "Notificações completas das redes sociais e aplicativos",
+    "Armazenamento interno para fotos e músicas",
+    "Gravador de voz",
+    "Faz e recebe ligações",
+    "Diversos modos esportivos",
+    "Compatível com IOS e Android",
+    "Sistema MicroOS11",
+    "Chat GPT",
+    "Monitor de batimentos cardíacos",
+    "Monitor de pressão arterial",
+    "Monitor de oxigênio no sangue",
+    "Monitor de sono",
+    "Monitor de sedentarismo",
+    "Monitor de passos",
+    "Personaliza foto de fundo — Coloque suas fotos ou até mesmo vídeo de fundo no smartwatch — +200 fundos no aplicativo",
+    "Função Always On Display",
+    "Ilha dinâmica",
+    "Carregamento por indução",
+    "Troca pulseiras (Possui as travas na traseira)",
+    "Coroa giratória funcional e integrativa ao sistema",
+    "Bloqueio de tela por senha",
+    "6 estilos de menu",
+    "Calculadora",
+    "Lanterna",
+    "Modo massagem",
+    "Previsão do tempo",
+    "Treino de respiração",
+    "Assistente de voz (Siri e Google)",
+    "Cronômetro",
+    "Music Player",
+    "Controle remoto da câmera do celular",
+    "Contagem regressiva",
+    "Função Drenagem",
+    "Rastreamento do ciclo menstrual feminino"
+   ],
+   "aviso": "Os medidores de saúde desse modelo são sensores de uso recreativo, sendo que a medição apresenta valores aproximados ou distorcidos da realidade. Não recomendamos o uso desses dispositivos para propósitos medicinais e/ou profissionais de qualquer natureza.",
+   "checkout": "/checkout/mini",
+   "brindes": [
+    {
+     "i": "fone",
+     "t": "Fone Bluetooth"
+    },
+    {
+     "i": "pulseira",
+     "t": "3 pulseiras com o relógio"
+    },
+    {
+     "i": "case",
+     "t": "Case de proteção"
+    },
+    {
+     "i": "pelicula",
+     "t": "Película de proteção"
+    },
+    {
+     "i": "garantia",
+     "t": "Garantia premium"
+    },
+    {
+     "i": "entrega",
+     "t": "Entrega grátis"
+    }
+   ]
+  },
+  {
+   "slug": "rex-4-militar",
+   "nome": "Rex 4 Militar",
+   "colecao": "redondos",
+   "ordem": 0,
+   "resumo": "Robusto e 100% à prova d’água",
+   "tags": [
+    "À prova d’água"
+   ],
+   "de": 439,
+   "cartao": 379.0,
+   "parcelas": 10,
+   "pix": 349.0,
+   "cores": [
+    {
+     "nome": "Prata",
+     "hex": "#d9d9d6"
+    },
+    {
+     "nome": "Preto",
+     "hex": "#1b1b1b"
+    }
+   ],
+   "fotos": [
+    "/loja/img/p/rex-4-militar-1.webp",
+    "/loja/img/p/rex-4-militar-2.webp",
+    "/loja/img/p/rex-4-militar-3.webp",
+    "/loja/img/p/rex-4-militar-4.webp",
+    "/loja/img/p/rex-4-militar-5.webp",
+    "/loja/img/p/rex-4-militar-6.webp"
+   ],
+   "intro": "O M-Rex 4 é um smartwatch esportivo com visual robusto militar, inspirado no design do T-REX 3. Ideal para quem que valoriza resistência, funcionalidades no dia a dia e quer um modelo 100% a prova d'água!",
+   "destaques": [
+    "A Prova D'Água com certificação 5ATM",
+    "Design redondo estilo militar com 49mm de caixa",
+    "Nova função de responder WhatsApp — Envio áudios, textos, emoji e frases prontas com o smartwatch — Escute áudios do WhatsApp",
+    "Notificações completas das redes sociais e aplicativos",
+    "Armazenamento interno para fotos e músicas"
+   ],
+   "inclui": [
+    "Smartwatch",
+    "Pulseira silicone original",
+    "Carregador por indução",
+    "Garantia",
+    "Suporte pós venda"
+   ],
+   "specs": [
+    "A Prova D'Água com certificação 5ATM",
+    "Design redondo estilo militar com 49mm de caixa",
+    "Nova função de responder WhatsApp — Envio áudios, textos, emoji e frases prontas com o smartwatch — Escute áudios do WhatsApp",
+    "Notificações completas das redes sociais e aplicativos",
+    "Armazenamento interno para fotos e músicas",
+    "Gravador de voz",
+    "Faz e recebe ligações",
+    "Diversos modos esportivos",
+    "Compatível com IOS e Android",
+    "Sistema MicroOS11",
+    "Chat GPT",
+    "Monitor de batimentos cardíacos",
+    "Monitor de pressão arterial",
+    "Monitor de oxigênio no sangue",
+    "Monitor de sono",
+    "Monitor de sedentarismo",
+    "Monitor de passos",
+    "Personaliza foto de fundo — Coloque suas fotos ou até mesmo vídeo de fundo no smartwatch — +200 fundos no aplicativo",
+    "Função Always On Display",
+    "Ilha dinâmica",
+    "Carregamento por indução",
+    "Troca pulseiras",
+    "Coroa giratória funcional e integrativa ao sistema",
+    "Bloqueio de tela por senha",
+    "6 estilos de menu",
+    "Calculadora",
+    "Lanterna",
+    "Modo massagem",
+    "Previsão do tempo",
+    "Treino de respiração",
+    "Assistente de voz (Siri e Google)",
+    "Cronômetro",
+    "Music Player",
+    "Controle remoto da câmera do celular",
+    "Contagem regressiva",
+    "Função Drenagem",
+    "Rastreamento do ciclo menstrual feminino"
+   ],
+   "aviso": "Os medidores de saúde desse modelo são sensores de uso recreativo, sendo que a medição apresenta valores aproximados ou distorcidos da realidade. Não recomendamos o uso desses dispositivos para propósitos medicinais e/ou profissionais de qualquer natureza.",
+   "brindes": [
+    {
+     "i": "entrega",
+     "t": "Entrega grátis"
+    },
+    {
+     "i": "garantia",
+     "t": "Garantia"
+    },
+    {
+     "i": "suporte",
+     "t": "Suporte pós-venda"
+    },
+    {
+     "i": "carregador",
+     "t": "Carregador incluso"
+    }
+   ]
+  },
+  {
+   "slug": "gt5-mini-redondo-41mm",
+   "nome": "GT5 Mini Redondo 41mm",
+   "colecao": "redondos",
+   "ordem": 1,
+   "resumo": "Redondo minimalista, 41mm",
+   "tags": [
+    "Lançamento"
+   ],
+   "de": 389,
+   "cartao": 327.0,
+   "parcelas": 10,
+   "pix": 307.0,
+   "cores": [
+    {
+     "nome": "Preto",
+     "hex": "#1b1b1b"
+    },
+    {
+     "nome": "Prata",
+     "hex": "#d9d9d6"
+    },
+    {
+     "nome": "Rose Gold",
+     "hex": "#e7b9a6"
+    }
+   ],
+   "fotos": [
+    "/loja/img/p/gt5-mini-redondo-41mm-1.webp",
+    "/loja/img/p/gt5-mini-redondo-41mm-2.webp",
+    "/loja/img/p/gt5-mini-redondo-41mm-3.webp",
+    "/loja/img/p/gt5-mini-redondo-41mm-4.webp",
+    "/loja/img/p/gt5-mini-redondo-41mm-5.webp"
+   ],
+   "intro": "Lançamento ideal para quem gosta de um smartwatch minimalista com aquele design clássico redondo",
+   "destaques": [
+    "Design redondo minimalista com 41mm de caixa",
+    "Notificações completas das redes sociais e aplicativos",
+    "Faz e recebe ligações",
+    "Diversos modos esportivos",
+    "Compatível com IOS e Android"
+   ],
+   "inclui": [
+    "Smartwatch",
+    "Pulseira silicone original",
+    "Carregador por indução",
+    "Garantia",
+    "Suporte pós venda"
+   ],
+   "specs": [
+    "Design redondo minimalista com 41mm de caixa",
+    "Notificações completas das redes sociais e aplicativos",
+    "Faz e recebe ligações",
+    "Diversos modos esportivos",
+    "Compatível com IOS e Android",
+    "Sistema MicroOS11",
+    "Chat GPT",
+    "Monitor de batimentos cardíacos",
+    "Monitor de pressão arterial",
+    "Monitor de oxigênio no sangue",
+    "Monitor de sono",
+    "Monitor de sedentarismo",
+    "Monitor de passos",
+    "Personaliza foto de fundo — Coloque suas fotos ou até mesmo vídeo de fundo no smartwatch — +200 fundos no aplicativo",
+    "Função Always On Display",
+    "Ilha dinâmica",
+    "Carregamento por indução",
+    "Troca pulseiras",
+    "Coroa giratória funcional e integrativa ao sistema",
+    "Bloqueio de tela por senha",
+    "6 estilos de menu",
+    "Calculadora",
+    "Lanterna",
+    "Modo massagem",
+    "Previsão do tempo",
+    "Treino de respiração",
+    "Assistente de voz (Siri e Google)",
+    "Cronômetro",
+    "Music Player",
+    "Controle remoto da câmera do celular",
+    "Contagem regressiva",
+    "Função Drenagem",
+    "Rastreamento do ciclo menstrual feminino"
+   ],
+   "aviso": "Os medidores de saúde desse modelo são sensores de uso recreativo, sendo que a medição apresenta valores aproximados ou distorcidos da realidade. Não recomendamos o uso desses dispositivos para propósitos medicinais e/ou profissionais de qualquer natureza.",
+   "brindes": [
+    {
+     "i": "entrega",
+     "t": "Entrega grátis"
+    },
+    {
+     "i": "garantia",
+     "t": "Garantia"
+    },
+    {
+     "i": "suporte",
+     "t": "Suporte pós-venda"
+    },
+    {
+     "i": "carregador",
+     "t": "Carregador incluso"
+    }
+   ]
+  },
+  {
+   "slug": "smartwatch-galaxy-47mm",
+   "nome": "Smartwatch Galaxy 47mm",
+   "colecao": "redondos",
+   "ordem": 2,
+   "resumo": "Redondo, ideal p/ pulsos médios/maiores",
+   "tags": [
+    "Lançamento"
+   ],
+   "de": 389,
+   "cartao": 327.0,
+   "parcelas": 10,
+   "pix": 307.0,
+   "cores": [
+    {
+     "nome": "Preto",
+     "hex": "#1b1b1b"
+    },
+    {
+     "nome": "Branco",
+     "hex": "#f2f2f2"
+    }
+   ],
+   "fotos": [
+    "/loja/img/p/smartwatch-galaxy-47mm-1.webp",
+    "/loja/img/p/smartwatch-galaxy-47mm-2.webp",
+    "/loja/img/p/smartwatch-galaxy-47mm-3.webp",
+    "/loja/img/p/smartwatch-galaxy-47mm-4.webp",
+    "/loja/img/p/smartwatch-galaxy-47mm-5.webp",
+    "/loja/img/p/smartwatch-galaxy-47mm-6.webp",
+    "/loja/img/p/smartwatch-galaxy-47mm-7.webp"
+   ],
+   "intro": "Lançamento ideal p/ pulsos médios/maiores",
+   "destaques": [
+    "Tela super infinita arredondada",
+    "Notificações completas das redes sociais e aplicativos",
+    "Faz e recebe ligações",
+    "Diversos modos esportivos",
+    "Compatível com IOS e Android"
+   ],
+   "inclui": [
+    "Smartwatch",
+    "Pulseira silicone oceano original",
+    "Carregador por indução",
+    "Garantia",
+    "Suporte pós venda"
+   ],
+   "specs": [
+    "Tela SUPER INFINITA ARREDONDADA",
+    "Notificações completas das redes sociais e aplicativos",
+    "Faz e recebe ligações",
+    "Diversos modos esportivos",
+    "Compatível com IOS e Android",
+    "Sistema MicroOS10",
+    "Chat GPT",
+    "Monitor de batimentos cardíacos",
+    "Monitor de pressão arterial",
+    "Monitor de oxigênio no sangue",
+    "Monitor de sono",
+    "Monitor de sedentarismo",
+    "Monitor de passos",
+    "Personaliza foto de fundo — Coloque suas fotos ou até mesmo vídeo de fundo no smartwatch — +200 fundos no aplicativo",
+    "Função Always On Display",
+    "Ilha dinâmica",
+    "Carregamento por indução",
+    "Troca pulseiras (Possui as travas na traseira)",
+    "Parafusos reais na traseira",
+    "Coroa giratória funcional e integrativa ao sistema",
+    "Bloqueio de tela por senha",
+    "6 estilos de menu",
+    "Calculadora",
+    "Lanterna",
+    "Modo massagem",
+    "Previsão do tempo",
+    "Treino de respiração",
+    "Assistente de voz (Siri e Google)",
+    "Cronômetro",
+    "Music Player",
+    "Controle remoto da câmera do celular",
+    "Contagem regressiva",
+    "Função Drenagem",
+    "Rastreamento do ciclo menstrual feminino"
+   ],
+   "aviso": "Os medidores de saúde desse modelo são sensores de uso recreativo, sendo que a medição apresenta valores aproximados ou distorcidos da realidade. Não recomendamos o uso desses dispositivos para propósitos medicinais e/ou profissionais de qualquer natureza.",
+   "brindes": [
+    {
+     "i": "entrega",
+     "t": "Entrega grátis"
+    },
+    {
+     "i": "garantia",
+     "t": "Garantia"
+    },
+    {
+     "i": "suporte",
+     "t": "Suporte pós-venda"
+    },
+    {
+     "i": "carregador",
+     "t": "Carregador incluso"
+    }
+   ]
+  },
+  {
+   "slug": "raptor-gps",
+   "nome": "Raptor GPS (Carbon Raptor)",
+   "colecao": "gps",
+   "ordem": 0,
+   "resumo": "GPS integrado · 50mm · pulsos largos",
+   "tags": [
+    "GPS integrado",
+    "À prova d’água"
+   ],
+   "de": 709,
+   "cartao": 629.0,
+   "parcelas": 10,
+   "pix": 579.0,
+   "cores": [
+    {
+     "nome": "Preto",
+     "hex": "#1b1b1b"
+    }
+   ],
+   "fotos": [
+    "/loja/img/p/raptor-gps-1.webp",
+    "/loja/img/p/raptor-gps-2.webp",
+    "/loja/img/p/raptor-gps-3.webp",
+    "/loja/img/p/raptor-gps-4.webp",
+    "/loja/img/p/raptor-gps-5.webp",
+    "/loja/img/p/raptor-gps-6.webp",
+    "/loja/img/p/raptor-gps-7.webp"
+   ],
+   "intro": "Modelo RAPTOR (Carbon Raptor) design quadrado + robusto! Smartwatch focado na parte de saúde e esportes! Conta com GPS Integrado, conexão com strava e sensores de saúde topo de linha",
+   "destaques": [
+    "Caixa de 50mm (Ideal p/ pulsos largos)",
+    "Modelo com GPS Integrado",
+    "Sensores de saúde topo de linha",
+    "Faz conexão com STRAVA",
+    "Mapa do percurso realizado"
+   ],
+   "inclui": [
+    "Smartwatch",
+    "Pulseira silicone original",
+    "Carregador magnético",
+    "Garantia",
+    "Suporte pós venda"
+   ],
+   "specs": [
+    "Caixa de 50mm (Ideal p/ pulsos largos)",
+    "Modelo com GPS Integrado",
+    "Sensores de saúde topo de linha",
+    "Faz conexão com STRAVA",
+    "Mapa do percurso realizado",
+    "+150 modos de esportes (caminhada, corrida, musculação, esteira, bicicleta, entre muitos outros)",
+    "Monitor de passos, calorias gastas, distância e tempo de treino",
+    "Tela Super Amoled 1,96\"",
+    "Corpo em aço inoxidável com certificação militar MIL-STD-810H",
+    "A Prova D'Água com certificação 5ATM",
+    "Monitoramento de saúde completo 24h — Monitor de Frequência Cardíaca, Monitor de Oxigênio no Sangue, Monitor de Sono, Monitor de Stress",
+    "Acompanhamento ciclo menstrual",
+    "Bússola",
+    "Altímetro Barométrico",
+    "Notificações completa das redes sociais",
+    "Faz e recebe chamadas",
+    "Personaliza foto na tela — Coloque sua foto de fundo, +100 watch faces no app",
+    "Bateria de longa duração. Até 14 dias de bateria*",
+    "Controle de músicas",
+    "Controle de câmera",
+    "Calculadora",
+    "Alarme/despertador",
+    "Cronômetro",
+    "Temporizador",
+    "Previsão do tempo",
+    "Assistente de voz",
+    "Compatível com Android e IOS"
+   ],
+   "aviso": "",
+   "brindes": [
+    {
+     "i": "entrega",
+     "t": "Entrega grátis"
+    },
+    {
+     "i": "garantia",
+     "t": "Garantia"
+    },
+    {
+     "i": "suporte",
+     "t": "Suporte pós-venda"
+    },
+    {
+     "i": "carregador",
+     "t": "Carregador incluso"
+    }
+   ]
+  },
+  {
+   "slug": "pulse-mini-gps",
+   "nome": "Pulse Mini GPS",
+   "colecao": "gps",
+   "ordem": 1,
+   "resumo": "GPS integrado · 42mm · pulsos finos",
+   "tags": [
+    "GPS integrado",
+    "À prova d’água"
+   ],
+   "de": 709,
+   "cartao": 629.0,
+   "parcelas": 10,
+   "pix": 579.0,
+   "cores": [
+    {
+     "nome": "Preto",
+     "hex": "#1b1b1b"
+    },
+    {
+     "nome": "Prata",
+     "hex": "#d9d9d6"
+    }
+   ],
+   "fotos": [
+    "/loja/img/p/pulse-mini-gps-1.webp",
+    "/loja/img/p/pulse-mini-gps-2.webp",
+    "/loja/img/p/pulse-mini-gps-3.webp",
+    "/loja/img/p/pulse-mini-gps-4.webp",
+    "/loja/img/p/pulse-mini-gps-5.webp",
+    "/loja/img/p/pulse-mini-gps-6.webp",
+    "/loja/img/p/pulse-mini-gps-7.webp",
+    "/loja/img/p/pulse-mini-gps-8.webp"
+   ],
+   "intro": "Modelo Pulse Mini design redondo! Smartwatch focado na parte de saúde e esportes! Conta com GPS Integrado, conexão com strava e sensores de saúde topo de linha",
+   "destaques": [
+    "Caixa de 42mm (Ideal p/ pulsos finos)",
+    "Modelo com GPS Integrado",
+    "Sensores de saúde topo de linha",
+    "Faz conexão com STRAVA",
+    "Mapa do percurso realizado"
+   ],
+   "inclui": [
+    "Smartwatch",
+    "Pulseira silicone original",
+    "Carregador magnético",
+    "Garantia",
+    "Suporte pós venda"
+   ],
+   "specs": [
+    "Caixa de 42mm (Ideal p/ pulsos finos)",
+    "Modelo com GPS Integrado",
+    "Sensores de saúde topo de linha",
+    "Faz conexão com STRAVA",
+    "Mapa do percurso realizado",
+    "+150 modos de esportes (caminhada, corrida, musculação, esteira, bicicleta, entre muitos outros)",
+    "Monitor de passos, calorias gastas, distância e tempo de treino",
+    "Tela Super Amoled 1,32\"",
+    "Corpo em aço inoxidável com certificação militar MIL-STD-810H",
+    "A Prova D'Água com certificação 5ATM",
+    "Monitoramento de saúde completo 24h — Monitor de Frequência Cardíaca, Monitor de Oxigênio no Sangue, Monitor de Sono, Monitor de Stress",
+    "Acompanhamento ciclo menstrual",
+    "Bússola",
+    "Altímetro Barométrico",
+    "Notificações completa das redes sociais",
+    "Faz e recebe chamadas",
+    "Personaliza foto na tela — Coloque sua foto de fundo, +100 watch faces no app",
+    "Bateria de longa duração. Até 14 dias de bateria*",
+    "Controle de músicas",
+    "Controle de câmera",
+    "Calculadora",
+    "Alarme/despertador",
+    "Cronômetro",
+    "Temporizador",
+    "Previsão do tempo",
+    "Assistente de voz",
+    "Compatível com Android e IOS"
+   ],
+   "aviso": "",
+   "brindes": [
+    {
+     "i": "entrega",
+     "t": "Entrega grátis"
+    },
+    {
+     "i": "garantia",
+     "t": "Garantia"
+    },
+    {
+     "i": "suporte",
+     "t": "Suporte pós-venda"
+    },
+    {
+     "i": "carregador",
+     "t": "Carregador incluso"
+    }
+   ]
+  },
+  {
+   "slug": "vulcan-gps",
+   "nome": "Vulcan GPS",
+   "colecao": "gps",
+   "ordem": 2,
+   "resumo": "GPS integrado · redondo e robusto",
+   "tags": [
+    "GPS integrado",
+    "À prova d’água"
+   ],
+   "de": 709,
+   "cartao": 629.0,
+   "parcelas": 10,
+   "pix": 579.0,
+   "cores": [
+    {
+     "nome": "Preto",
+     "hex": "#1b1b1b"
+    },
+    {
+     "nome": "Prata",
+     "hex": "#d9d9d6"
+    }
+   ],
+   "fotos": [
+    "/loja/img/p/vulcan-gps-1.webp",
+    "/loja/img/p/vulcan-gps-2.webp",
+    "/loja/img/p/vulcan-gps-3.webp",
+    "/loja/img/p/vulcan-gps-4.webp",
+    "/loja/img/p/vulcan-gps-5.webp",
+    "/loja/img/p/vulcan-gps-6.webp",
+    "/loja/img/p/vulcan-gps-7.webp",
+    "/loja/img/p/vulcan-gps-8.webp"
+   ],
+   "intro": "Modelo Vulcan GPS design redondo + robusto! Smartwatch focado na parte de saúde e esportes! Conta com GPS Integrado, conexão com strava e sensores de saúde topo de linha",
+   "destaques": [
+    "Caixa de 49mm (Ideal p/ pulsos médio e largos)",
+    "Modelo com GPS Integrado",
+    "Sensores de saúde topo de linha",
+    "Faz conexão com STRAVA",
+    "Mapa do percurso realizado"
+   ],
+   "inclui": [
+    "Smartwatch",
+    "Pulseira silicone original",
+    "Carregador magnético",
+    "Garantia",
+    "Suporte pós venda"
+   ],
+   "specs": [
+    "Caixa de 49mm (Ideal p/ pulsos médio e largos)",
+    "Modelo com GPS Integrado",
+    "Sensores de saúde topo de linha",
+    "Faz conexão com STRAVA",
+    "Mapa do percurso realizado",
+    "+150 modos de esportes (caminhada, corrida, musculação, esteira, bicicleta, entre muitos outros)",
+    "Monitor de passos, calorias gastas, distância e tempo de treino",
+    "Tela Super Amoled 1,43\"",
+    "Corpo em aço inoxidável com certificação militar MIL-STD-810H",
+    "A Prova D'Água com certificação 5ATM",
+    "Monitoramento de saúde completo 24h — Monitor de Frequência Cardíaca, Monitor de Oxigênio no Sangue, Monitor de Sono, Monitor de Stress",
+    "Acompanhamento ciclo menstrual",
+    "Bússola",
+    "Altímetro Barométrico",
+    "Notificações completa das redes sociais",
+    "Faz e recebe chamadas",
+    "Personaliza foto na tela — Coloque sua foto de fundo, +100 watch faces no app",
+    "Bateria de longa duração. Até 10 dias de bateria*",
+    "Controle de músicas",
+    "Controle de câmera",
+    "Calculadora",
+    "Alarme/despertador",
+    "Cronômetro",
+    "Temporizador",
+    "Previsão do tempo",
+    "Assistente de voz",
+    "Compatível com Android e IOS"
+   ],
+   "aviso": "",
+   "brindes": [
+    {
+     "i": "entrega",
+     "t": "Entrega grátis"
+    },
+    {
+     "i": "garantia",
+     "t": "Garantia"
+    },
+    {
+     "i": "suporte",
+     "t": "Suporte pós-venda"
+    },
+    {
+     "i": "carregador",
+     "t": "Carregador incluso"
+    }
+   ]
+  },
+  {
+   "slug": "run-pro-gps",
+   "nome": "Run Pro GPS",
+   "colecao": "gps",
+   "ordem": 3,
+   "resumo": "GPS integrado · conecta com Strava",
+   "tags": [
+    "GPS integrado"
+   ],
+   "de": 609,
+   "cartao": 529.0,
+   "parcelas": 10,
+   "pix": 479.0,
+   "cores": [
+    {
+     "nome": "Preto",
+     "hex": "#1b1b1b"
+    }
+   ],
+   "fotos": [
+    "/loja/img/p/run-pro-gps-1.webp",
+    "/loja/img/p/run-pro-gps-2.webp",
+    "/loja/img/p/run-pro-gps-3.webp",
+    "/loja/img/p/run-pro-gps-4.webp",
+    "/loja/img/p/run-pro-gps-5.webp",
+    "/loja/img/p/run-pro-gps-6.webp"
+   ],
+   "intro": "Modelo Run Pro design redondo + robusto! Smartwatch focado na parte de saúde e esportes! Conta com GPS Integrado, conexão com strava e sensores de saúde topo de linha",
+   "destaques": [
+    "Caixa de 46mm (Ideal p/ pulsos médios)",
+    "Modelo com GPS Integrado",
+    "Sensores de saúde topo de linha",
+    "Faz conexão com STRAVA",
+    "Mapa do percurso realizado"
+   ],
+   "inclui": [
+    "Smartwatch",
+    "Pulseira silicone original",
+    "Carregador magnético",
+    "Garantia",
+    "Suporte pós venda"
+   ],
+   "specs": [
+    "Caixa de 46mm (Ideal p/ pulsos médios)",
+    "Modelo com GPS Integrado",
+    "Sensores de saúde topo de linha",
+    "Faz conexão com STRAVA",
+    "Mapa do percurso realizado",
+    "+60 modos de esportes (caminhada, corrida, musculação, esteira, bicicleta, entre muitos outros)",
+    "Monitor de passos, calorias gastas, distância e tempo de treino",
+    "Tela Super Amoled 1,43\"",
+    "Corpo em aço inoxidável",
+    "Resistente a água para ocasiões diárias",
+    "Monitoramento de saúde completo 24h — Monitor de Frequência Cardíaca, Monitor de Oxigênio no Sangue, Monitor de Sono, Monitor de Stress",
+    "Acompanhamento ciclo menstrual",
+    "Bússola",
+    "Altímetro Barométrico",
+    "Notificações completa das redes sociais",
+    "Faz e recebe chamadas",
+    "Personaliza foto na tela — Coloque sua foto de fundo, +100 watch faces no app",
+    "Bateria de ótima duração. Até 7 dias de bateria*",
+    "Controle de músicas",
+    "Controle de câmera",
+    "Calculadora",
+    "Alarme/despertador",
+    "Cronômetro",
+    "Temporizador",
+    "Previsão do tempo",
+    "Assistente de voz",
+    "Compatível com Android e IOS"
+   ],
+   "aviso": "",
+   "brindes": [
+    {
+     "i": "entrega",
+     "t": "Entrega grátis"
+    },
+    {
+     "i": "garantia",
+     "t": "Garantia"
+    },
+    {
+     "i": "suporte",
+     "t": "Suporte pós-venda"
+    },
+    {
+     "i": "carregador",
+     "t": "Carregador incluso"
+    }
+   ]
+  },
+  {
+   "slug": "run-mini-gps",
+   "nome": "Run Mini GPS",
+   "colecao": "gps",
+   "ordem": 4,
+   "resumo": "GPS integrado · redondo e slim",
+   "tags": [
+    "GPS integrado"
+   ],
+   "de": 609,
+   "cartao": 529.0,
+   "parcelas": 10,
+   "pix": 479.0,
+   "cores": [
+    {
+     "nome": "Preto",
+     "hex": "#1b1b1b"
+    },
+    {
+     "nome": "Prata Starlight",
+     "hex": "#e6e1d6"
+    }
+   ],
+   "fotos": [
+    "/loja/img/p/run-mini-gps-1.webp",
+    "/loja/img/p/run-mini-gps-2.webp",
+    "/loja/img/p/run-mini-gps-3.webp",
+    "/loja/img/p/run-mini-gps-4.webp",
+    "/loja/img/p/run-mini-gps-5.webp",
+    "/loja/img/p/run-mini-gps-6.webp",
+    "/loja/img/p/run-mini-gps-7.webp",
+    "/loja/img/p/run-mini-gps-8.webp"
+   ],
+   "intro": "Modelo RUN MINI design redondo + slim! Smartwatch focado na parte de saúde e esportes! Conta com GPS Integrado, conexão com strava e sensores de saúde topo de linha",
+   "destaques": [
+    "Caixa de 42mm (Ideal p/ pulsos finos)",
+    "Modelo com GPS Integrado",
+    "Sensores de saúde topo de linha",
+    "Faz conexão com STRAVA",
+    "Mapa do percurso realizado"
+   ],
+   "inclui": [
+    "Smartwatch",
+    "Pulseira silicone original",
+    "Carregador magnético",
+    "Garantia",
+    "Suporte pós venda"
+   ],
+   "specs": [
+    "Caixa de 42mm (Ideal p/ pulsos finos)",
+    "Modelo com GPS Integrado",
+    "Sensores de saúde topo de linha",
+    "Faz conexão com STRAVA",
+    "Mapa do percurso realizado",
+    "+50 modos de esportes (caminhada, corrida, musculação, esteira, bicicleta, entre muitos outros)",
+    "Monitor de passos, calorias gastas, distância e tempo de treino",
+    "Tela Super Amoled 1,32\"",
+    "Corpo em aço inoxidável",
+    "Resistente a água para ocasiões diárias",
+    "Monitoramento de saúde completo 24h — Monitor de Frequência Cardíaca, Monitor de Oxigênio no Sangue, Monitor de Sono, Monitor de Stress",
+    "Acompanhamento ciclo menstrual",
+    "Bússola",
+    "Altímetro Barométrico",
+    "Notificações completa das redes sociais",
+    "Faz e recebe chamadas",
+    "Personaliza foto na tela — Coloque sua foto de fundo, +100 watch faces no app",
+    "Bateria de ótima duração. Até 7 dias de bateria*",
+    "Controle de músicas",
+    "Controle de câmera",
+    "Calculadora",
+    "Alarme/despertador",
+    "Cronômetro",
+    "Temporizador",
+    "Previsão do tempo",
+    "Assistente de voz",
+    "Compatível com Android e IOS"
+   ],
+   "aviso": "",
+   "brindes": [
+    {
+     "i": "entrega",
+     "t": "Entrega grátis"
+    },
+    {
+     "i": "garantia",
+     "t": "Garantia"
+    },
+    {
+     "i": "suporte",
+     "t": "Suporte pós-venda"
+    },
+    {
+     "i": "carregador",
+     "t": "Carregador incluso"
+    }
+   ]
+  }
+ ],
+ "avaliacoes": [
+  {
+   "nome": "Isabelle A.",
+   "quando": "há 1 mês",
+   "texto": "Ótimo atendimento, super atencioso. A loja é no centro de Niterói, muito fácil de chegar. Fui comprar um relógio, acabei comprando também uma caixinha de som maravilhosa e ainda ganhei um fone. Ótimos preços, recomendo.",
+   "nota": 5
+  },
+  {
+   "nome": "Wanessa F.",
+   "quando": "há 3 semanas",
+   "texto": "Eu amei o Watch 11 Mini! É ótimo, lindo e estou muito satisfeita com a minha compra. 😍❤️ Muito obrigada pelo atendimento e pela atenção! Recomendo a loja! 🥰",
+   "nota": 5
+  },
+  {
+   "nome": "Selma M.",
+   "quando": "há 3 meses",
+   "texto": "Eu gostei muito, desde o primeiro atendimento do vendedor pelo WhatsApp, a entrega pelo motoboy 🥰 O produto veio muito bem embalado, com os brindes, que amei ❤️ Recomendo a loja… Em breve farei outra compra 😉",
+   "nota": 5
+  },
+  {
+   "nome": "Fatima R.",
+   "quando": "há 5 meses",
+   "texto": "O atendimento é excelente e eu amei meu smartwatch S11 Mini, ficou perfeito, as pulseiras são lindas e hoje comprei mais pulseiras rs. Frete hiper rápido, chegou no dia seguinte. Super recomendo.",
+   "nota": 5
+  },
+  {
+   "nome": "Roselaine S.",
+   "quando": "há 5 meses",
+   "texto": "Já é a segunda vez que compro nesta loja, super indico. Atendimento excelente desde a venda até o pós-venda. Muito satisfeito com meu produto.",
+   "nota": 5
+  },
+  {
+   "nome": "Monique S.",
+   "quando": "há 1 mês",
+   "texto": "Excelente atendimento, tirou todas as minhas dúvidas e escolhi um relógio ideal pro meu esposo. Ele amou o relógio! Indico e comprarei novamente.",
+   "nota": 5
+  },
+  {
+   "nome": "Eduarda B.",
+   "quando": "há 1 ano",
+   "texto": "Atendimento rápido, respeitoso e atencioso! Meu atendimento foi via WhatsApp, ainda não tive a oportunidade de ir na loja física, mas foram 10 do início ao fim! Produtos ótimos e de ótima qualidade!!",
+   "nota": 5
+  },
+  {
+   "nome": "Lilian L.",
+   "quando": "há 4 meses",
+   "texto": "Minha experiência foi maravilhosa. Não é minha primeira compra na loja, e sempre que posso recorro a eles pra adquirir novos produtos. Produtos excelentes, atendimento incrível 🫶",
+   "nota": 5
+  },
+  {
+   "nome": "Luiz V.",
+   "quando": "há 1 mês",
+   "texto": "Heitor foi super simpático e solícito. Respondeu todas as dúvidas, explicou tudo. Super recomendo.",
+   "nota": 5
+  },
+  {
+   "nome": "Francyleide P.",
+   "quando": "há 2 anos",
+   "texto": "Excelente! Atendimento de qualidade, tirou todas as dúvidas inclusive pós a venda. Entrega super rápida e o produto é de qualidade. Já indiquei para outras pessoas.",
+   "nota": 5
+  },
+  {
+   "nome": "Amanda J.",
+   "quando": "há 1 mês",
+   "texto": "Atendimento excepcional, vendedor super educado, prestativo e atencioso, já comprei 2 vezes e indico sempre!",
+   "nota": 5
+  },
+  {
+   "nome": "Magna B.",
+   "quando": "há 1 mês",
+   "texto": "Confiem, muito bom o preço do jeito que a gente gosta, atendimento excelente, entrega rápida. Super indico.",
+   "nota": 5
+  },
+  {
+   "nome": "Debora G.",
+   "quando": "há 5 meses",
+   "texto": "Atendimento de excelência e diferenciado. Produtos de qualidade e top de linha! Já é minha segunda compra, super recomendo!!",
+   "nota": 5
+  },
+  {
+   "nome": "Sidney V.",
+   "quando": "há 4 meses",
+   "texto": "Produto de excelência, vale muito a pena. Entrega tudo, vendedor atencioso e de confiança.",
+   "nota": 5
+  }
+ ],
+ "faq": [
+  {
+   "p": "Vocês entregam no mesmo dia?",
+   "r": "Sim! Entregamos hoje em Niterói, São Gonçalo, Maricá, Itaboraí, Centro do Rio, Zona Sul e Zona Norte. Para o restante do estado do RJ, enviamos por SEDEX grátis."
+  },
+  {
+   "p": "Como funciona o pagamento?",
+   "r": "Você pode pagar no Pix com desconto ou parcelar em até 10x sem juros no cartão. Também aceitamos pagamento na entrega com o motoboy."
+  },
+  {
+   "p": "Funciona com iPhone e Android?",
+   "r": "Sim, todos os modelos são compatíveis com iPhone (iOS) e Android, pelo aplicativo do relógio."
+  },
+  {
+   "p": "Os relógios têm garantia?",
+   "r": "Sim. Todos têm garantia e suporte pós-venda direto com a nossa equipe pelo WhatsApp."
+  },
+  {
+   "p": "Posso ver os relógios pessoalmente?",
+   "r": "Pode sim! Nossa loja física fica no Centro de Niterói (Rua Quinze de Novembro, 106 – Sala 908). Seg a sex 9h às 18h e sábado 9h às 14h."
+  },
+  {
+   "p": "Qual tamanho é ideal pra mim?",
+   "r": "Mini 42mm é ideal para pulsos finos, Pro 46mm para pulsos médios e Ultra 49mm para pulsos maiores. Se ficar na dúvida, chama a gente no WhatsApp que te ajudamos a escolher."
+  }
+ ]
+}

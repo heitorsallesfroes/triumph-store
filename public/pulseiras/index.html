@@ -231,6 +231,7 @@ if(CK){
   $('cg').className='cg n'+CK.cores.length;$('cg').innerHTML=CK.cores.map(c=>`<button class="w" data-w="${c.code}" aria-pressed="false"><span class="ok">✓</span><img src="${IMG(c.code)}" alt="${CK.nome} ${c.name}"><span class="wl"><span class="dot" style="background:${c.dot}"></span><span><b>${c.name}</b><small>Já vem com a pulseira <strong>${c.vem}</strong></small></span></span></button>`).join('');
   $('howt').innerHTML='Monte o seu <span>pedido</span>';
   $('how').querySelector('p').innerHTML=`Toque na <b>cor do relógio</b> e depois nas <b>2 pulseiras</b> do seu kit. No final a mensagem vai pronta pro WhatsApp.`;
+  const pre=new URLSearchParams(location.search).get('cor');if(pre&&CK.cores.some(c=>c.code===pre))watch=pre;
 }
 render();
 $('how').hidden=false;
