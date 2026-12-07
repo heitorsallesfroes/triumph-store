@@ -86,7 +86,7 @@ body.full .b[aria-pressed=false] .tick{display:none}
 .w img{width:100%;aspect-ratio:1;object-fit:cover;display:block}
 .w .wl{display:flex;align-items:center;gap:10px;padding:12px 14px}
 .w .dot{width:22px;height:22px;border-radius:50%;flex:0 0 auto;border:2px solid #d8d2c6}
-.w b{display:block;font-size:16px;line-height:1.2}.w small{display:block;color:var(--mut);font-size:12px}
+.w b{display:block;font-size:16px;line-height:1.2}.w small{display:block;color:var(--mut);font-size:12px;line-height:1.3;margin-top:2px}.w small strong{color:var(--ord);font-weight:700}
 .w[aria-pressed=true]{border-color:var(--or);box-shadow:0 0 0 3px color-mix(in srgb,var(--or) 35%,transparent)}
 .w .ok{position:absolute;top:10px;right:10px;width:30px;height:30px;border-radius:50%;background:var(--or);color:#111;font-weight:800;display:none;align-items:center;justify-content:center}
 .w[aria-pressed=true] .ok{display:flex}
@@ -193,7 +193,7 @@ const ALLCATS=[['oceano','Oceano'],['trail','Trail Loop'],['alpina','Loop Alpina
 const MODELOS={mini:'Series 11 Mini 42mm',pro:'Series 11 Pro 46mm / Ultra 49mm'};
 let MOD=(location.pathname.match(/\/pulseiras\/(42mm|4649mm|mini|proultra|pro)/)||[])[1]||new URLSearchParams(location.search).get('m');
 // 🛒 Checkout por modelo (/checkout/ultra): escolhe a cor do relógio e depois as pulseiras
-const CHECKOUTS={ultra:{nome:'Ultra Series 11',curto:'Ultra 11',mm:'49mm',mod:'pro',cores:[{code:'UL1',name:'Preto Meia-noite',dot:'#141414'},{code:'UL2',name:'Prata Titanium',dot:'#d9d9d6'}]}};
+const CHECKOUTS={ultra:{nome:'Ultra Series 11',curto:'Ultra 11',mm:'49mm',mod:'pro',cores:[{code:'UL1',name:'Preto Meia-noite',dot:'#141414',vem:'Oceano Meia-noite'},{code:'UL2',name:'Prata Titanium',dot:'#d9d9d6',vem:'Oceano Starlight'}]}};
 const CK=CHECKOUTS[(location.pathname.match(/\/checkout\/([a-z]+)/)||[])[1]];
 if(CK)MOD=CK.mod;
 let watch=null;
@@ -225,7 +225,7 @@ if(CK){
   document.querySelector('h1').innerHTML=`Monte seu <span>${CK.curto}</span>`;
   document.querySelector('.mod').hidden=true;
   $('cor').hidden=false;
-  $('cg').innerHTML=CK.cores.map(c=>`<button class="w" data-w="${c.code}" aria-pressed="false"><span class="ok">✓</span><img src="${IMG(c.code)}" alt="${CK.nome} ${c.name}"><span class="wl"><span class="dot" style="background:${c.dot}"></span><span><b>${c.name}</b><small>${CK.nome} · ${CK.mm}</small></span></span></button>`).join('');
+  $('cg').innerHTML=CK.cores.map(c=>`<button class="w" data-w="${c.code}" aria-pressed="false"><span class="ok">✓</span><img src="${IMG(c.code)}" alt="${CK.nome} ${c.name}"><span class="wl"><span class="dot" style="background:${c.dot}"></span><span><b>${c.name}</b><small>Já vem com a pulseira <strong>${c.vem}</strong></small></span></span></button>`).join('');
   $('howt').innerHTML='Monte o seu <span>pedido</span>';
   $('how').querySelector('p').innerHTML=`Toque na <b>cor do relógio</b> e depois nas <b>2 pulseiras</b> do seu kit. No final a mensagem vai pronta pro WhatsApp.`;
 }
@@ -290,7 +290,7 @@ $('upgo').onclick=()=>{
 function msg(){
   const line=(c)=>{const i=byCode(c);return `• ${catName(i.cat)} - ${i.name} (${i.code})`};
   const wc=CK&&CK.cores.find(c=>c.code===watch);
-  let t=(wc?`Olá! Quero o *${CK.nome} ${CK.mm}* na cor *${wc.name}* ⌚\n\n*Pulseiras do kit (${FREE}):*\n`:`Olá! Escolhi minhas pulseiras 👇\n\n*Do kit (${FREE}):*\n`)+sel.slice(0,FREE).map(line).join('\n');
+  let t=(wc?`Olá! Quero o *${CK.nome} ${CK.mm}* na cor *${wc.name}* ⌚\n(já vem com a pulseira ${wc.vem})\n\n*Pulseiras do kit (${FREE}):*\n`:`Olá! Escolhi minhas pulseiras 👇\n\n*Do kit (${FREE}):*\n`)+sel.slice(0,FREE).map(line).join('\n');
   if(extra) t+=`\n\n*Extras (+${extra} por ${brl(OFFER[extra])}):*\n`+sel.slice(FREE).map(line).join('\n');
   t+=`\n\n${location.origin}/p/${codes().join('-')}`;
   return t;
@@ -298,7 +298,7 @@ function msg(){
 function codes(){return (CK&&watch?[watch]:[]).concat(sel)}
 function openFin(){
   const wc=CK&&CK.cores.find(c=>c.code===watch);
-  $('sum').innerHTML=(wc?`<li><img src="${IMG(wc.code)}" alt="" style="object-fit:cover"><div><div>${CK.nome} ${CK.mm}</div><div class="k">${wc.name}</div></div><span class="tag">Relógio</span></li>`:'')+sel.map((c,i)=>{const it=byCode(c);return `<li><img src="${IMG(it.code)}" alt=""><div><div>${it.name}</div><div class="k">${catName(it.cat)} • ${it.code}</div></div><span class="tag">${i<FREE?'Kit':'Extra'}</span></li>`}).join('');
+  $('sum').innerHTML=(wc?`<li><img src="${IMG(wc.code)}" alt="" style="object-fit:cover"><div><div>${CK.nome} ${CK.mm}</div><div class="k">${wc.name} · vem com ${wc.vem}</div></div><span class="tag">Relógio</span></li>`:'')+sel.map((c,i)=>{const it=byCode(c);return `<li><img src="${IMG(it.code)}" alt=""><div><div>${it.name}</div><div class="k">${catName(it.cat)} • ${it.code}</div></div><span class="tag">${i<FREE?'Kit':'Extra'}</span></li>`}).join('');
   $('tot').innerHTML=extra?`<span>Extras</span><span>${brl(OFFER[extra])}</span>`:`<span>Pulseiras do kit</span><span>Incluídas</span>`;
   upd();$('fin').hidden=false;
   // deixa a foto da prévia pronta no servidor antes do WhatsApp buscar (a 1ª geração leva ~1 s)
