@@ -195,7 +195,8 @@ const MODELOS={mini:'Series 11 Mini 42mm',pro:'Series 11 Pro 46mm / Ultra 49mm'}
 let MOD=(location.pathname.match(/\/pulseiras\/(42mm|4649mm|mini|proultra|pro)/)||[])[1]||new URLSearchParams(location.search).get('m');
 // 🛒 Checkout por modelo (/checkout/ultra): escolhe a cor do relógio e depois as pulseiras
 const CHECKOUTS={ultra:{nome:'Ultra Series 11',curto:'Ultra 11',mm:'49mm',mod:'pro',cores:[{code:'UL1',name:'Preto Meia-noite',dot:'#141414',vem:'Oceano Meia-noite'},{code:'UL2',name:'Prata Titanium',dot:'#d9d9d6',vem:'Oceano Starlight'}]},
-  pro:{nome:'Pro Series 11',curto:'Pro 11',mm:'46mm',mod:'pro',cores:[{code:'PR1',name:'Preto',dot:'#141414',vem:'Lisa Preta'},{code:'PR2',name:'Prata',dot:'#d9d9d6',vem:'Lisa Branca'},{code:'PR3',name:'Rose Gold',dot:'#e7b9a6',vem:'Lisa Rose'}]}};
+  pro:{nome:'Pro Series 11',curto:'Pro 11',mm:'46mm',mod:'pro',cores:[{code:'PR1',name:'Preto',dot:'#141414',vem:'Lisa Preta'},{code:'PR2',name:'Prata',dot:'#d9d9d6',vem:'Lisa Branca'},{code:'PR3',name:'Rose Gold',dot:'#e7b9a6',vem:'Lisa Rose'}]},
+  mini:{nome:'Mini Series 11',curto:'Mini 11',mm:'42mm',mod:'mini',cores:[{code:'MN1',name:'Preto',dot:'#141414',vem:'Lisa Preta'},{code:'MN2',name:'Prata',dot:'#d9d9d6',vem:'Lisa Branca'},{code:'MN3',name:'Rose Gold',dot:'#e7b9a6',vem:'Lisa Rose'}]}};
 const CK=CHECKOUTS[(location.pathname.match(/\/checkout\/([a-z]+)/)||[])[1]];
 if(CK)MOD=CK.mod;
 let watch=null;
