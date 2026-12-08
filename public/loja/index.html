@@ -252,14 +252,102 @@ body.temcompra .fwa{bottom:calc(84px + env(safe-area-inset-bottom,0px))}
 .toast.on{opacity:1;transform:translate(-50%,0)}
 .fechado{background:#fff8ec;border-bottom:1px solid #f6d9a6;font-size:13px;text-align:center;padding:9px 14px}
 .vazio{padding:40px 0;text-align:center;color:var(--mut)}
+
+/* faixa corrida */
+.mq{background:#0f0f0f;color:#fff;overflow:hidden;white-space:nowrap;font-size:12.5px;font-weight:500;padding-top:env(safe-area-inset-top,0px)}
+.mq .tr{display:inline-flex;animation:mq 38s linear infinite;padding-block:9px}
+.mq:hover .tr{animation-play-state:paused}
+.mq span{padding:0 26px;display:inline-flex;align-items:center;gap:8px}
+.mq span::after{content:"✦";color:var(--or);margin-left:26px;font-size:10px}
+.mq b{color:var(--or);font-weight:600}
+@keyframes mq{to{transform:translateX(-50%)}}
+@media(prefers-reduced-motion:reduce){.mq .tr{animation-duration:120s}}
+/* menu lateral */
+.hb{display:none}
+@media(max-width:860px){.hb{display:grid}.top .logo{margin-right:auto}}
+.mdr{position:fixed;top:0;left:0;bottom:0;z-index:51;width:min(340px,88%);background:#fff;transform:translateX(-100%);transition:transform .25s;display:flex;flex-direction:column;padding-top:env(safe-area-inset-top,0px)}
+.mdr.on{transform:none}.mdr:not(.on){visibility:hidden;transition:transform .25s,visibility 0s .25s}
+.mdr .hd{display:flex;align-items:center;justify-content:space-between;padding:14px 16px;border-bottom:1px solid var(--line)}
+.mdr nav{overflow:auto;padding:8px 8px 20px}
+.mdr nav a{display:flex;align-items:center;gap:12px;padding:10px;border-radius:12px;text-decoration:none;font-weight:600}
+.mdr nav a:hover{background:var(--soft)}
+.mdr nav a img{width:44px;height:44px;border-radius:50%;object-fit:cover;object-position:50% 55%;background:var(--soft)}
+.mdr nav small{display:block;font-weight:400;color:var(--mut);font-size:12px}
+.mdr .sep{height:1px;background:var(--line);margin:8px 10px}
+/* banner de natal */
+.xmas{position:relative;overflow:hidden;color:#fff;background:radial-gradient(120% 90% at 85% 20%,#d41f29 0,#a90f18 45%,#6d070d 100%)}
+.xmas::before{content:"";position:absolute;inset:0;opacity:.55;background-image:radial-gradient(circle,#fff 1.2px,transparent 1.6px),radial-gradient(circle,rgba(255,255,255,.7) 1px,transparent 1.4px);background-size:46px 46px,29px 29px;background-position:0 0,13px 17px;mask-image:linear-gradient(180deg,#000 0,rgba(0,0,0,.35) 70%,transparent)}
+.xmas .w{position:relative;display:grid;grid-template-columns:1fr 1fr;gap:28px;align-items:center;padding-block:34px 38px}
+.xmas .pill{display:inline-flex;align-items:center;gap:8px;background:#fff;color:#a90f18;font-weight:700;font-size:12px;letter-spacing:.12em;text-transform:uppercase;border-radius:99px;padding:7px 14px}
+.xmas h1{font-family:'Bebas Neue',sans-serif;font-weight:400;font-size:clamp(50px,7.4vw,92px);line-height:.9;margin:14px 0 14px;letter-spacing:.005em}
+.xmas h1 em{font-style:normal;color:#ffd27a}
+.xmas .lst{display:grid;gap:10px;margin:0 0 22px;padding:0;list-style:none}
+.xmas .lst li{display:flex;align-items:center;gap:12px;font-size:15px;font-weight:500}
+.xmas .lst i{flex:0 0 36px;height:36px;border-radius:11px;background:rgba(255,255,255,.14);display:grid;place-items:center;font-style:normal;font-size:18px}
+.xmas .lst b{color:#ffd27a;font-weight:600}
+.xmas .btns{display:flex;gap:10px;flex-wrap:wrap}
+.btn.wh{background:#fff;color:#a90f18}
+.btn.gl{background:transparent;color:#fff;box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.6)}
+.xmas .ph{position:relative;aspect-ratio:1.18;border-radius:28px;overflow:hidden;box-shadow:0 30px 60px rgba(0,0,0,.35);border:6px solid rgba(255,255,255,.14)}
+.xmas .ph img{width:100%;height:100%;object-fit:cover}
+.xmas .ph .px{position:absolute;left:14px;bottom:14px;background:#fff;color:var(--ink);border-radius:16px;padding:10px 14px;line-height:1.15;box-shadow:0 10px 30px rgba(0,0,0,.25)}
+.xmas .ph .px small{display:block;font-size:11.5px;color:var(--mut)}
+.xmas .ph .px b{font-size:20px}
+.xmas .ph .px em{font-style:normal;color:var(--ok);font-weight:600;font-size:12.5px;display:block}
+.xmas .rib{position:absolute;top:14px;right:14px;background:#ffd27a;color:#5b0a0f;font-weight:700;font-size:12px;border-radius:10px;padding:6px 10px}
+@media(max-width:760px){.xmas .w{grid-template-columns:1fr;padding-block:20px 26px;gap:18px}.xmas .ph{order:-1}.xmas h1{margin-top:12px}.xmas .btns{flex-direction:column}.xmas .btns .btn{width:100%}}
+/* categorias em círculo */
+.cats{display:flex;gap:14px;overflow-x:auto;scrollbar-width:none;padding:22px 0 6px;scroll-snap-type:x proximity}
+.cats::-webkit-scrollbar{display:none}
+.cat{flex:0 0 auto;width:96px;text-decoration:none;text-align:center;scroll-snap-align:start}
+.cat .ci{width:84px;height:84px;margin:0 auto 8px;border-radius:50%;padding:3px;background:conic-gradient(var(--or),#e6403d,var(--or))}
+.cat .ci img{width:100%;height:100%;border-radius:50%;object-fit:cover;object-position:50% 55%;border:3px solid #fff;background:var(--soft)}
+.cat span{font-size:12.5px;font-weight:600;line-height:1.2;display:block}
+@media(min-width:900px){.cats{justify-content:center;gap:26px}.cat{width:116px}.cat .ci{width:104px;height:104px}}
+/* página de categoria */
+.ctop{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;flex-wrap:wrap;padding-top:22px;margin-bottom:14px}
+.ctop h1{font-family:'Bebas Neue',sans-serif;font-weight:400;font-size:clamp(36px,5vw,52px);line-height:1;margin:0}
+.ctop p{margin:4px 0 0;color:var(--mut);font-size:14px}
+.ord{height:42px;border:1.5px solid var(--line);border-radius:12px;padding:0 12px;font:14px Poppins,sans-serif;background:#fff}
+/* avaliações */
+.revw{background:linear-gradient(180deg,#fff8ec,#fff 70%);margin-top:30px;padding-block:34px 10px}
+.rtop{display:grid;grid-template-columns:auto 1fr auto;gap:18px;align-items:center;margin-bottom:18px}
+.gbadge{display:flex;align-items:center;gap:14px;background:#fff;border:1px solid var(--line);border-radius:20px;padding:12px 18px;box-shadow:0 8px 24px rgba(0,0,0,.05)}
+.gbadge .nota{font-family:'Bebas Neue',sans-serif;font-size:54px;line-height:1}
+.gbadge .stars{font-size:16px}
+.gbadge small{display:block;color:var(--mut);font-size:12.5px}
+.glogo{font-weight:700;font-size:14px;letter-spacing:-.01em}
+.glogo i{font-style:normal}
+.rtop h2{font-family:'Bebas Neue',sans-serif;font-weight:400;font-size:clamp(32px,4.4vw,46px);line-height:1;margin:0}
+.rtop p{margin:4px 0 0;color:var(--mut);font-size:14px}
+@media(max-width:760px){.rtop{grid-template-columns:1fr}.rtop .btn{width:100%}}
+.revs{display:flex;gap:14px;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;padding:4px 2px 18px}
+.revs::-webkit-scrollbar{display:none}
+.rev{flex:0 0 280px;scroll-snap-align:start;border:1px solid var(--line);border-radius:20px;background:#fff;overflow:hidden;padding:0;display:flex;flex-direction:column;box-shadow:0 10px 30px rgba(0,0,0,.05)}
+.rev .rp{position:relative;aspect-ratio:1;background:var(--soft);border:0;padding:0;display:block;width:100%}
+.rev .rp img{width:100%;height:100%;object-fit:cover}
+.rev .rp .nf{position:absolute;right:10px;bottom:10px;background:rgba(0,0,0,.6);color:#fff;font-size:11.5px;font-weight:600;border-radius:99px;padding:4px 9px}
+.rev .rb{padding:14px 16px 16px;display:flex;flex-direction:column;gap:8px;flex:1}
+.rev .hd{display:flex;align-items:center;gap:10px}
+.rev .av{width:38px;height:38px;border-radius:50%;object-fit:cover;background:var(--or);color:#111;font-weight:700;display:grid;place-items:center;flex:0 0 38px}
+.rev .hd b{display:block;font-size:14px;line-height:1.2}
+.rev .hd small{color:var(--mut);font-size:12px}
+.rev .g{margin-left:auto;font-weight:700;font-size:13px}
+.rev p{margin:0;font-size:14px;display:-webkit-box;-webkit-line-clamp:5;-webkit-box-orient:vertical;overflow:hidden}
+.g1{color:#4285F4}.g2{color:#EA4335}.g3{color:#FBBC05}.g4{color:#34A853}
+.lb{position:fixed;inset:0;z-index:60;background:rgba(0,0,0,.92);display:flex;align-items:center;justify-content:center;padding:20px}
+.lb img{max-width:100%;max-height:100%;border-radius:12px}
+.lb .x{position:absolute;top:calc(12px + env(safe-area-inset-top,0px));right:12px;width:44px;height:44px;border-radius:50%;border:0;background:rgba(255,255,255,.18);color:#fff;font-size:22px}
+.logo img{height:30px;width:auto}
 </style></head>
 <body>
-<div class="aviso" id="aviso"><span id="avt">🚚 <b>Entrega HOJE</b> em Niterói, SG e Rio</span></div>
+<div class="mq" aria-label="Avisos"><div class="tr" id="mqt"></div></div>
 <div class="fechado" id="fechado" hidden></div>
 <header class="top">
   <div class="w">
-    <a class="logo" href="/loja" data-link><svg viewBox="0 0 64 44" aria-hidden="true"><path d="M4 40 L2 10 L18 24 L32 4 L46 24 L62 10 L60 40 Z" fill="#F5A72C"/></svg>Triumph Store</a>
-    <nav class="menu"><a href="/loja#series-11" data-link>Series 11</a><a href="/loja#redondos" data-link>Redondos</a><a href="/loja#gps" data-link>Esportivos GPS</a><a href="/pulseiras">Pulseiras</a><a href="/loja#loja" data-link>Loja física</a></nav>
+    <button class="ib hb" id="bMenu" aria-label="Menu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
+    <a class="logo" href="/loja" data-link><img src="/loja/img/coroa-natal.png" alt="" width="37" height="30">Triumph Store</a>
+    <nav class="menu" id="menuD"></nav>
     <button class="ib" id="bBusca" aria-label="Buscar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg></button>
     <button class="ib" id="bSacola" aria-label="Sacola"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M5 8h14l-1.2 12H6.2z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/></svg><span class="ct" id="ct" hidden>0</span></button>
   </div>
@@ -271,11 +359,11 @@ body.temcompra .fwa{bottom:calc(84px + env(safe-area-inset-bottom,0px))}
 <footer>
   <div class="w">
     <div>
-      <a class="logo" href="/loja" data-link style="color:#fff;margin-bottom:10px"><svg viewBox="0 0 64 44" aria-hidden="true"><path d="M4 40 L2 10 L18 24 L32 4 L46 24 L62 10 L60 40 Z" fill="#F5A72C"/></svg>Triumph Store</a>
+      <a class="logo" href="/loja" data-link style="color:#fff;margin-bottom:10px"><img src="/loja/img/coroa-natal.png" alt="" width="37" height="30">Triumph Store</a>
       <div style="font-size:14px">Smartwatches com kit de brindes, entrega no mesmo dia e loja física em Niterói.</div>
       <small id="fEnd"></small>
     </div>
-    <div><h4>Comprar</h4><a href="/loja#series-11" data-link>Series 11</a><a href="/loja#redondos" data-link>Modelos redondos</a><a href="/loja#gps" data-link>Esportivos com GPS</a><a href="/pulseiras">Pulseiras</a></div>
+    <div><h4>Categorias</h4><div id="fcats"></div></div>
     <div><h4>Atendimento</h4><a id="fWa" href="#" target="_blank" rel="noopener">WhatsApp (21) 98092-1808</a><a href="https://instagram.com/store_triumph" target="_blank" rel="noopener">Instagram @store_triumph</a><a href="/privacidade">Privacidade</a><small id="fHor"></small></div>
   </div>
 </footer>
@@ -283,6 +371,7 @@ body.temcompra .fwa{bottom:calc(84px + env(safe-area-inset-bottom,0px))}
 <a class="fwa" id="fwa" href="#" target="_blank" rel="noopener" aria-label="Falar no WhatsApp"><svg viewBox="0 0 32 32" fill="#fff"><path d="M16 3a13 13 0 0 0-11.2 19.6L3 29l6.6-1.7A13 13 0 1 0 16 3zm0 23.6c-2 0-3.9-.5-5.6-1.5l-.4-.2-3.9 1 1-3.8-.3-.4A10.6 10.6 0 1 1 16 26.6zm5.8-7.9c-.3-.2-1.9-.9-2.2-1s-.5-.2-.7.2-.8 1-1 1.2-.4.2-.7.1a8.7 8.7 0 0 1-4.3-3.8c-.3-.6.3-.5 1-1.7.1-.2 0-.4 0-.5l-1-2.4c-.3-.6-.5-.5-.7-.5h-.6a1.2 1.2 0 0 0-.9.4 3.6 3.6 0 0 0-1.1 2.7 6.3 6.3 0 0 0 1.3 3.3 14.4 14.4 0 0 0 5.5 4.9c2 .9 2.8 1 3.9.8a3.3 3.3 0 0 0 2.1-1.5 2.7 2.7 0 0 0 .2-1.5c-.1-.2-.3-.3-.6-.4z"/></svg></a>
 
 <div class="ov" id="ov"></div>
+<aside class="mdr" id="mdr" aria-label="Menu"><div class="hd"><a class="logo" href="/loja" data-link><img src="/loja/img/coroa-natal.png" alt="" width="37" height="30">Triumph Store</a><button class="ib" id="fmenu" aria-label="Fechar">✕</button></div><nav id="menuM"></nav></aside>
 <aside class="drawer" id="drawer" aria-label="Sacola">
   <div class="hd"><b>Sua sacola</b><button class="ib" id="fecha" aria-label="Fechar">✕</button></div>
   <div class="its" id="its"></div>
@@ -327,32 +416,39 @@ function card(p){
 }
 
 /* ---------- home ---------- */
+const catsDe=slug=>C.categorias.filter(c=>c.produtos.includes(slug));
+const prodsDe=c=>c.produtos.map(s=>C.produtos.find(p=>p.slug===s)).filter(Boolean);
+function secao(c,lim){const ps=prodsDe(c).slice(0,lim||8);return `<section class="sec w" id="${esc(c.slug)}"><div class="sh"><div><h2>${esc(c.nome)}</h2><p>${esc(c.desc||'')}</p></div><a href="/loja/categoria/${esc(c.slug)}" data-link>Ver tudo →</a></div><div class="grid">${ps.map(card).join('')}</div></section>`}
+function revCard(r,i){
+  const ft=r.fotos&&r.fotos.length?`<button class="rp" data-r="${i}" aria-label="Ver foto de ${esc(r.nome)}"><img src="${esc(r.fotos[0])}" alt="Foto enviada por ${esc(r.nome)}" loading="lazy">${r.fotos.length>1?`<span class="nf">+${r.fotos.length-1} foto${r.fotos.length>2?'s':''}</span>`:''}</button>`:'';
+  const av=r.avatar?`<img class="av" src="${esc(r.avatar)}" alt="" loading="lazy">`:`<div class="av">${esc((r.nome||'?')[0])}</div>`;
+  return `<div class="rev">${ft}<div class="rb"><div class="hd">${av}<div><b>${esc(r.nome)}</b><small>${esc(r.quando||'')}</small></div><span class="g"><span class="g1">G</span></span></div><div class="stars">★★★★★</div><p>${esc(r.texto)}</p></div></div>`;
+}
+function revSec(){
+  const L=C.loja,R=C.avaliacoes||[];if(!R.length)return '';
+  return `<section class="revw" id="avaliacoes"><div class="w">
+    <div class="rtop"><div class="gbadge"><div class="nota">${esc(L.google_nota)}</div><div><div class="stars">★★★★★</div><small><b class="glogo"><i class="g1">G</i><i class="g2">o</i><i class="g3">o</i><i class="g1">g</i><i class="g4">l</i><i class="g2">e</i></b> · ${esc(L.google_total)} avaliações</small></div></div>
+      <div><h2>Quem comprou, recomenda</h2><p>Avaliações reais de clientes no Google, com fotos dos relógios que eles receberam</p></div>
+      <a class="btn dk" href="${esc(L.google_url)}" target="_blank" rel="noopener">Ver todas no Google</a></div>
+    <div class="revs">${R.map(revCard).join('')}</div></div></section>`;
+}
 function home(){
   const L=C.loja, h=C.hero;
   const vids=(C.videos||[]).map((v,i)=>`<button class="vid" data-v="${i}"><img src="${esc(v.capa)}" alt="" loading="lazy"><div class="play"><svg viewBox="0 0 10 12"><path d="M0 0l10 6-10 6z" fill="#111"/></svg></div><span>${esc(v.titulo)}</span></button>`).join('');
-  const secs=C.colecoes.map(c=>{const ps=C.produtos.filter(p=>p.colecao===c.slug);return ps.length?`<section class="sec w" id="${esc(c.slug)}"><div class="sh"><div><h2>${esc(c.nome)}</h2><p>${esc(c.desc||'')}</p></div></div><div class="grid">${ps.map(card).join('')}</div></section>`:''}).join('');
-  const revs=(C.avaliacoes||[]);
-  const revHtml=revs.length?`<section class="sec w" id="avaliacoes"><div class="sh"><div><h2>Quem comprou, recomenda</h2><p>Avaliações reais dos nossos clientes no Google</p></div>${L.google_url?`<a href="${esc(L.google_url)}" target="_blank" rel="noopener">Ver no Google →</a>`:''}</div>
-    ${L.google_nota?`<div class="gsum"><div class="nota">${esc(L.google_nota)}</div><div><div class="stars">★★★★★</div><small>${esc(L.google_total||'')} avaliações no Google</small></div></div>`:''}
-    <div class="revs">${revs.map(r=>`<div class="rev"><div class="hd"><div class="av">${esc((r.nome||'?')[0])}</div><div><b>${esc(r.nome)}</b><small>${esc(r.quando||'')}</small></div></div><div class="stars">${'★'.repeat(r.nota||5)}</div><p>${esc(r.texto)}</p></div>`).join('')}</div></section>`:'';
+  const cats=C.categorias.map(c=>`<a class="cat" href="${c.link||'/loja/categoria/'+esc(c.slug)}" ${c.link?'':'data-link'}><div class="ci"><img src="${esc(c.img)}" alt="" loading="lazy"></div><span>${esc(c.nome)}</span></a>`).join('');
+  const destaque=C.home.map(s=>C.categorias.find(c=>c.slug===s)).filter(Boolean);
   $('#app').innerHTML=`
-  <section class="hero"><div class="w">
-    <div><span class="pill">${esc(h.selo)}</span><h1>${h.titulo}</h1><p>${esc(h.texto)}</p>
-      <div class="preco"><b>${h.parcelas}x ${brl(h.parcela)}</b><span>sem juros · ou <strong>${brl0(h.pix)} no Pix</strong></span></div>
-      <a class="btn or" href="/loja#series-11" data-link>Ver modelos Series 11</a></div>
-    <div class="img"><img src="${esc(h.imagem)}" alt="Smartwatches Series 11 nas cores prata, rose gold e preto"></div>
+  <section class="xmas"><div class="w">
+    <div><span class="pill">🎄 ${esc(h.selo)}</span><h1>${h.titulo}</h1>
+      <ul class="lst">${h.itens.map(i=>`<li><i>${i.e}</i><span>${i.t}</span></li>`).join('')}</ul>
+      <div class="btns"><a class="btn wh" href="/loja/categoria/series-11" data-link>Ver ofertas de Natal</a><a class="btn gl" href="${wa('Olá! Vim pelo site e quero aproveitar a promoção de Natal 🎄')}" target="_blank" rel="noopener">Falar no WhatsApp</a></div></div>
+    <div class="ph"><img src="${esc(h.imagem)}" alt="Smartwatches Series 11 nas cores prata, rose gold e preto" fetchpriority="high"><span class="rib">🎁 Kit de brindes</span><div class="px"><small>Series 11 a partir de</small><b>10x ${brl(h.parcela)}</b><em>ou ${brl0(h.pix)} no Pix</em></div></div>
   </div></section>
-  <div class="bens"><div class="w">
-    <div class="ben"><i>🚚</i><div><b>Entrega hoje</b><small>Niterói, SG e Rio</small></div></div>
-    <div class="ben"><i>💳</i><div><b>10x sem juros</b><small>ou desconto no Pix</small></div></div>
-    <div class="ben"><i>🎁</i><div><b>Kit de brindes</b><small>nos modelos Series 11</small></div></div>
-    <div class="ben"><i>📍</i><div><b>Loja física</b><small>Centro de Niterói</small></div></div>
-  </div></div>
+  <div class="w"><div class="cats">${cats}</div></div>
+  ${destaque.slice(0,1).map(c=>secao(c)).join('')}
+  ${revSec()}
+  ${destaque.slice(1).map(c=>secao(c,4)).join('')}
   ${vids?`<section class="sec w"><div class="sh"><div><h2>Veja de perto</h2><p>Vídeos reais dos nossos relógios</p></div></div><div class="vids">${vids}</div></section>`:''}
-  ${secs}
-  <section class="sec w"><div class="sh"><div><h2>Pulseiras</h2><p>Mais de 40 modelos pra combinar com o seu relógio</p></div><a href="/pulseiras">Ver todas →</a></div>
-    <a class="btn dk" href="/pulseiras" style="width:100%">Escolher pulseiras</a></section>
-  ${revHtml}
   <section class="loja" id="loja"><div class="w">
     <div><h2>Visite nossa loja</h2><div style="color:#444">Venha ver e experimentar os relógios pessoalmente. Também entregamos no mesmo dia.</div>
       <ul><li><i>📍</i><span>${esc(L.endereco)}</span></li><li><i>🕘</i><span>${esc(L.horario_texto)}</span></li><li><i>⚡</i><span>${esc(L.entrega_hoje)}</span></li><li><i>📦</i><span>${esc(L.entrega_sedex)}</span></li></ul>
@@ -361,18 +457,33 @@ function home(){
   </div></section>
   <section class="sec w faq"><div class="sh"><div><h2>Dúvidas frequentes</h2></div></div>${C.faq.map(f=>`<details><summary>${esc(f.p)}</summary><p>${esc(f.r)}</p></details>`).join('')}</section>`;
   $$('.vid').forEach(b=>b.onclick=()=>abreVideo(C.videos[+b.dataset.v]));
+  ligaRevs();
   document.title='Triumph Store | Smartwatches com entrega hoje em Niterói e RJ';
 }
-
+function ligaRevs(){$$('.rp').forEach(b=>b.onclick=()=>{const r=C.avaliacoes[+b.dataset.r];let i=0;const d=document.createElement('div');d.className='lb';const show=()=>{d.innerHTML=`<img src="${esc(r.fotos[i])}" alt=""><button class="x" aria-label="Fechar">✕</button>`;d.querySelector('.x').onclick=e=>{e.stopPropagation();d.remove()}};show();d.onclick=()=>{i++;if(i>=r.fotos.length)d.remove();else show()};document.body.appendChild(d)})}
+/* ---------- categoria ---------- */
+function categoria(slug){
+  const c=C.categorias.find(x=>x.slug===slug);
+  if(!c){$('#app').innerHTML='<div class="w vazio">Categoria não encontrada. <a href="/loja" data-link>Voltar à loja</a></div>';return}
+  let ord='rel';
+  const draw=()=>{let ps=prodsDe(c);if(ord==='menor')ps=[...ps].sort((a,b)=>a.pix-b.pix);if(ord==='maior')ps=[...ps].sort((a,b)=>b.pix-a.pix);$('#cgrid').innerHTML=ps.map(card).join('')};
+  $('#app').innerHTML=`<div class="w"><div class="bread"><a href="/loja" data-link>Início</a> › ${esc(c.nome)}</div>
+    <div class="cats" style="padding-top:4px">${C.categorias.filter(x=>!x.link).map(x=>`<a class="cat" href="/loja/categoria/${esc(x.slug)}" data-link ${x.slug===slug?'aria-current="page"':''}><div class="ci" ${x.slug===slug?'':'style="background:var(--line)"'}><img src="${esc(x.img)}" alt=""></div><span>${esc(x.nome)}</span></a>`).join('')}</div>
+    <div class="ctop"><div><h1>${esc(c.nome)}</h1><p>${esc(c.desc||'')} · ${prodsDe(c).length} modelos</p></div>
+    <select class="ord" id="ord" aria-label="Ordenar"><option value="rel">Mais procurados</option><option value="menor">Menor preço</option><option value="maior">Maior preço</option></select></div>
+    <div class="grid" id="cgrid"></div></div>${revSec()}`;
+  draw();$('#ord').onchange=e=>{ord=e.target.value;draw()};ligaRevs();
+  document.title=c.nome+' | Triumph Store';
+}
 /* ---------- produto ---------- */
 function produto(slug){
   const p=C.produtos.find(x=>x.slug===slug);
   if(!p){$('#app').innerHTML='<div class="w vazio">Produto não encontrado. <a href="/loja" data-link>Voltar à loja</a></div>';return}
   let cor=(p.cores||[]).find(c=>c.estoque!==0)||null;
   const fotos=()=>{const f=cor&&cor.fotos&&cor.fotos.length?[...cor.fotos,...p.fotos.filter(x=>!cor.fotos.includes(x))]:p.fotos;return f};
-  const col=C.colecoes.find(c=>c.slug===p.colecao);
+  const col=C.categorias.find(c=>c.slug===p.colecao);
   $('#app').innerHTML=`<div class="w">
-    <div class="bread"><a href="/loja" data-link>Início</a> › <a href="/loja#${esc(p.colecao)}" data-link>${esc(col?col.nome:'')}</a> › ${esc(p.nome)}</div>
+    <div class="bread"><a href="/loja" data-link>Início</a> › <a href="/loja/categoria/${esc(p.colecao)}" data-link>${esc(col?col.nome:'')}</a> › ${esc(p.nome)}</div>
     <div class="pp">
       <div class="gal"><div class="slides" id="slides"></div><div class="thumbs" id="thumbs"></div></div>
       <div class="info">
@@ -403,8 +514,9 @@ function produto(slug){
       ${p.inclui&&p.inclui.length?`<h3>O que vem na caixa</h3><ul>${p.inclui.map(d=>`<li>${esc(d)}</li>`).join('')}</ul>`:''}
       ${p.specs&&p.specs.length?`<h3>Especificações e funções</h3><ul class="spec">${p.specs.slice(0,12).map(d=>`<li>${esc(d)}</li>`).join('')}</ul>${p.specs.length>12?`<details class="mais"><summary>Ver todas as ${p.specs.length} funções</summary><ul class="spec">${p.specs.slice(12).map(d=>`<li>${esc(d)}</li>`).join('')}</ul></details>`:''}`:''}${p.aviso?`<p style="font-size:12px;color:var(--mut);margin-top:16px">⚠️ ${esc(p.aviso)}</p>`:''}
     </section>
-    ${(()=>{const o=C.produtos.filter(x=>x.colecao===p.colecao&&x.slug!==p.slug);return o.length?`<section class="sec"><div class="sh"><div><h2>Veja também</h2></div></div><div class="grid">${o.map(card).join('')}</div></section>`:''})()}
+    ${(()=>{const o=C.produtos.filter(x=>x.colecao===p.colecao&&x.slug!==p.slug).slice(0,4);return o.length?`<section class="sec"><div class="sh"><div><h2>Veja também</h2></div></div><div class="grid">${o.map(card).join('')}</div></section>`:''})()}
   </div>
+  ${revSec()}
   <div class="buybar" id="buybar"><div class="t"><small>${esc(p.nome)}</small><b>${p.parcelas}x ${brl(parc(p))}</b> <small>ou ${brl0(p.pix)} no Pix</small></div><button class="btn or" id="comprar2">Comprar</button></div>`;
   const gal=()=>{const f=fotos();$('#slides').innerHTML=f.map((u,i)=>`<img src="${esc(u)}" alt="${esc(p.nome)} foto ${i+1}" ${i?'loading="lazy"':''}>`).join('');
     $('#thumbs').innerHTML=f.map((u,i)=>`<button aria-current="${!i}" data-i="${i}" aria-label="Foto ${i+1}"><img src="${esc(u)}" alt="" loading="lazy"></button>`).join('');
@@ -421,6 +533,7 @@ function produto(slug){
   $('#add').onclick=()=>{const it=item();const ex=sacola.find(s=>s.slug===it.slug&&s.cor===it.cor);ex?ex.qt++:sacola.push(it);salva();contaSacola();toast('Adicionado à sacola ✓');abreSacola()};
   const bb=$('#buybar'),ref=$('#comprar');
   const io=new IntersectionObserver(([e])=>{const on=!e.isIntersecting&&e.boundingClientRect.top<0;bb.classList.toggle('on',on);document.body.classList.toggle('temcompra',on)});io.observe(ref);
+  ligaRevs();
   document.title=p.nome+' | Triumph Store';
 }
 
@@ -455,8 +568,9 @@ function busca(t){
 
 /* ---------- rotas ---------- */
 function rota(){
-  const m=location.pathname.match(/^\/loja\/produto\/([^/]+)/);
-  if(m)produto(decodeURIComponent(m[1]));else home();
+  const m=location.pathname.match(/^\/loja\/produto\/([^/]+)/), k=location.pathname.match(/^\/loja\/categoria\/([^/]+)/);
+  fechaMenu();
+  if(m)produto(decodeURIComponent(m[1]));else if(k)categoria(decodeURIComponent(k[1]));else home();
   if(location.hash){const el=document.getElementById(location.hash.slice(1));if(el)setTimeout(()=>el.scrollIntoView(),30)}else window.scrollTo(0,0);
 }
 document.addEventListener('click',e=>{const a=e.target.closest('a[data-link]');if(!a||e.metaKey||e.ctrlKey)return;const u=new URL(a.href,location.href);if(u.origin!==location.origin)return;e.preventDefault();
@@ -464,16 +578,22 @@ document.addEventListener('click',e=>{const a=e.target.closest('a[data-link]');i
   history.pushState(null,'',u.pathname+u.search+u.hash);rota()});
 addEventListener('popstate',rota);
 
+function fechaMenu(){const m=$('#mdr');if(m&&m.classList.contains('on')){m.classList.remove('on');if(!$('#drawer').classList.contains('on'))$('#ov').classList.remove('on')}}
+$('#bMenu').onclick=()=>{$('#mdr').classList.add('on');$('#ov').classList.add('on')};$('#fmenu').onclick=()=>{fechaMenu();$('#ov').classList.remove('on')};
 $('#bBusca').onclick=()=>{const b=$('#busca');b.hidden=!b.hidden;if(!b.hidden)$('#q').focus()};
 $('#q').addEventListener('input',e=>busca(e.target.value));
-$('#bSacola').onclick=abreSacola;$('#fecha').onclick=fechaSacola;$('#ov').onclick=fechaSacola;
+$('#bSacola').onclick=abreSacola;$('#fecha').onclick=fechaSacola;$('#ov').onclick=()=>{fechaSacola();fechaMenu();$('#ov').classList.remove('on')};
 
 fetch('/loja/catalogo.json',{cache:'no-cache'}).then(r=>r.json()).then(d=>{
   C=d;contaSacola();
   $('#fwa').href=wa('Olá! Vim pelo site da Triumph Store 😊');$('#fWa').href=$('#fwa').href;
   $('#fEnd').textContent=C.loja.endereco;$('#fHor').textContent=C.loja.horario_texto;
   const f=statusLoja();if(f){$('#fechado').textContent=f;$('#fechado').hidden=false}
-  const av=C.avisos||[];let i=0;if(av.length>1)setInterval(()=>{i=(i+1)%av.length;const s=$('#avt');s.style.opacity=0;setTimeout(()=>{s.innerHTML=av[i];s.style.opacity=1},400)},3800);
+  const av=(C.avisos||[]).map(a=>`<span>${a}</span>`).join('');$('#mqt').innerHTML=av+av+av+av;
+  const lk=c=>c.link?`href="${esc(c.link)}"`:`href="/loja/categoria/${esc(c.slug)}" data-link`;
+  $('#menuD').innerHTML=C.categorias.filter(c=>c.menu).map(c=>`<a ${lk(c)}>${esc(c.curto||c.nome)}</a>`).join('')+'<a href="/loja#loja" data-link>Loja física</a>';
+  $('#menuM').innerHTML=C.categorias.map(c=>`<a ${lk(c)}><img src="${esc(c.img)}" alt=""><span>${esc(c.nome)}<small>${esc(c.desc||'')}</small></span></a>`).join('')+`<div class="sep"></div><a href="/loja#avaliacoes" data-link>⭐ Avaliações</a><a href="/loja#loja" data-link>📍 Loja física</a><a href="${wa('Olá! Vim pelo site 😊')}" target="_blank" rel="noopener">💬 Falar no WhatsApp</a>`;
+  $('#fcats').innerHTML=C.categorias.map(c=>`<a ${lk(c)}>${esc(c.nome)}</a>`).join('');
   rota();
 }).catch(()=>{$('#app').innerHTML='<div class="w vazio">Não foi possível carregar a loja agora. Tente de novo em instantes.</div>'});
 </script>

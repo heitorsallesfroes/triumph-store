@@ -41,16 +41,31 @@
   "foto": "/loja/img/p/series-11-ultra-49mm-4.webp"
  },
  "avisos": [
+  "🎄 <b>Promoção de Natal</b> com kit de brindes",
   "🚚 <b>Entrega HOJE</b> em Niterói, SG e Rio",
-  "💳 <b>10x sem juros</b> ou desconto no Pix",
+  "💳 <b>10x sem juros</b> no cartão",
+  "💸 <b>Desconto no Pix</b>",
   "⭐ <b>5,0 no Google</b> · mais de 500 avaliações",
-  "🎁 <b>Kit de brindes</b> na linha Series 11"
+  "📦 <b>Frete grátis</b> para todo o RJ",
+  "📍 <b>Loja física</b> no Centro de Niterói"
  ],
  "hero": {
-  "selo": "Lançamento Series 11",
-  "titulo": "O smartwatch <em>completo</em> com kit de brindes",
-  "texto": "Responde WhatsApp, faz ligações e monitora sua saúde. Vem com fone Bluetooth, 3 pulseiras, case e película. Entrega hoje em Niterói e no Rio.",
-  "parcelas": 10,
+  "selo": "Promoção de Natal",
+  "titulo": "O presente <em>perfeito</em> chega hoje",
+  "itens": [
+   {
+    "e": "🎁",
+    "t": "<b>Kit de brindes</b>: fone, 3 pulseiras, case e película"
+   },
+   {
+    "e": "💳",
+    "t": "<b>10x sem juros</b> ou desconto no Pix"
+   },
+   {
+    "e": "🚚",
+    "t": "<b>Entrega grátis</b> e no mesmo dia em Niterói e RJ"
+   }
+  ],
   "parcela": 32.7,
   "pix": 307,
   "imagem": "/loja/img/hero.jpg"
@@ -83,23 +98,6 @@
    "capa": "/loja/vid/pulsos.jpg",
    "link": "/loja#series-11",
    "cta": "Ver tamanhos"
-  }
- ],
- "colecoes": [
-  {
-   "slug": "series-11",
-   "nome": "Series 11",
-   "desc": "Lançamento com kit completo de brindes"
-  },
-  {
-   "slug": "redondos",
-   "nome": "Modelos redondos",
-   "desc": "Design clássico, do minimalista ao robusto"
-  },
-  {
-   "slug": "gps",
-   "nome": "Esportivos com GPS",
-   "desc": "GPS integrado, Strava e resistência à água"
   }
  ],
  "produtos": [
@@ -1279,88 +1277,256 @@
  ],
  "avaliacoes": [
   {
-   "nome": "Isabelle A.",
-   "quando": "há 1 mês",
-   "texto": "Ótimo atendimento, super atencioso. A loja é no centro de Niterói, muito fácil de chegar. Fui comprar um relógio, acabei comprando também uma caixinha de som maravilhosa e ainda ganhei um fone. Ótimos preços, recomendo.",
-   "nota": 5
+   "nome": "Wanessa F.",
+   "quando": "há 4 semanas",
+   "texto": "Oiii! 😊❤️ Eu amei o Watch 11 Mini! É ótimo, lindo e estou muito satisfeita com a minha",
+   "nota": 5,
+   "fotos": [
+    "/loja/img/rev/r3-0.webp"
+   ],
+   "avatar": "/loja/img/rev/a3.webp"
   },
   {
-   "nome": "Wanessa F.",
-   "quando": "há 3 semanas",
-   "texto": "Eu amei o Watch 11 Mini! É ótimo, lindo e estou muito satisfeita com a minha compra. 😍❤️ Muito obrigada pelo atendimento e pela atenção! Recomendo a loja! 🥰",
-   "nota": 5
+   "nome": "Bruno C.",
+   "quando": "há 3 meses",
+   "texto": "Adquiri dois smartwatches (1pro e 1 ultra), diga-se de passagem, excelentes produtos! E outro ponto alto foi o atendimento recebido pelo pessoal da Triumph, desde o atendente Heitor, muito atencioso e disposto a sanar todas as dúvidas do",
+   "nota": 5,
+   "fotos": [
+    "/loja/img/rev/r13-0.webp"
+   ],
+   "avatar": "/loja/img/rev/a13.webp"
   },
   {
    "nome": "Selma M.",
    "quando": "há 3 meses",
-   "texto": "Eu gostei muito, desde o primeiro atendimento do vendedor pelo WhatsApp, a entrega pelo motoboy 🥰 O produto veio muito bem embalado, com os brindes, que amei ❤️ Recomendo a loja… Em breve farei outra compra 😉",
-   "nota": 5
+   "texto": "Eu gostei muito,desde o primeiro atendimento do vendedor pelo whatsapp,a entrega pelo motoboy🥰 O Produto veio muito bem embalado,com os brindes ,que amei ❤️",
+   "nota": 5,
+   "fotos": [
+    "/loja/img/rev/r4-0.webp"
+   ],
+   "avatar": "/loja/img/rev/a4.webp"
   },
   {
-   "nome": "Fatima R.",
-   "quando": "há 5 meses",
-   "texto": "O atendimento é excelente e eu amei meu smartwatch S11 Mini, ficou perfeito, as pulseiras são lindas e hoje comprei mais pulseiras rs. Frete hiper rápido, chegou no dia seguinte. Super recomendo.",
-   "nota": 5
-  },
-  {
-   "nome": "Roselaine S.",
-   "quando": "há 5 meses",
-   "texto": "Já é a segunda vez que compro nesta loja, super indico. Atendimento excelente desde a venda até o pós-venda. Muito satisfeito com meu produto.",
-   "nota": 5
-  },
-  {
-   "nome": "Monique S.",
+   "nome": "Isabelle A.",
    "quando": "há 1 mês",
-   "texto": "Excelente atendimento, tirou todas as minhas dúvidas e escolhi um relógio ideal pro meu esposo. Ele amou o relógio! Indico e comprarei novamente.",
-   "nota": 5
+   "texto": "Ótimo atendimento, super atencioso. A loja é no centro de Niterói, muito fácil de chegar. Fui comprar um relógio, acabei comprando também uma caixinha de som maravilhosa e ainda ganhei um fone. Ótimos preços, recomendo.",
+   "nota": 5,
+   "fotos": [
+    "/loja/img/rev/r1-0.webp"
+   ],
+   "avatar": "/loja/img/rev/a1.webp"
   },
   {
-   "nome": "Eduarda B.",
-   "quando": "há 1 ano",
-   "texto": "Atendimento rápido, respeitoso e atencioso! Meu atendimento foi via WhatsApp, ainda não tive a oportunidade de ir na loja física, mas foram 10 do início ao fim! Produtos ótimos e de ótima qualidade!!",
-   "nota": 5
+   "nome": "Izadora M.",
+   "quando": "há 3 meses",
+   "texto": "Foi uma ótima experiência de compra nessa loja, eu já havia comprado a mais ou menos três anos atrás e voltei para uma nova compra. O meu primeiro relógio dei para a minha filha. Com certeza já sou cliente, eles",
+   "nota": 5,
+   "fotos": [
+    "/loja/img/rev/r0-0.webp",
+    "/loja/img/rev/r0-1.webp"
+   ],
+   "avatar": "/loja/img/rev/a0.webp"
   },
   {
-   "nome": "Lilian L.",
-   "quando": "há 4 meses",
-   "texto": "Minha experiência foi maravilhosa. Não é minha primeira compra na loja, e sempre que posso recorro a eles pra adquirir novos produtos. Produtos excelentes, atendimento incrível 🫶",
-   "nota": 5
-  },
-  {
-   "nome": "Luiz V.",
+   "nome": "Jaciara A.",
    "quando": "há 1 mês",
-   "texto": "Heitor foi super simpático e solícito. Respondeu todas as dúvidas, explicou tudo. Super recomendo.",
-   "nota": 5
-  },
-  {
-   "nome": "Francyleide P.",
-   "quando": "há 2 anos",
-   "texto": "Excelente! Atendimento de qualidade, tirou todas as dúvidas inclusive pós a venda. Entrega super rápida e o produto é de qualidade. Já indiquei para outras pessoas.",
-   "nota": 5
-  },
-  {
-   "nome": "Amanda J.",
-   "quando": "há 1 mês",
-   "texto": "Atendimento excepcional, vendedor super educado, prestativo e atencioso, já comprei 2 vezes e indico sempre!",
-   "nota": 5
-  },
-  {
-   "nome": "Magna B.",
-   "quando": "há 1 mês",
-   "texto": "Confiem, muito bom o preço do jeito que a gente gosta, atendimento excelente, entrega rápida. Super indico.",
-   "nota": 5
-  },
-  {
-   "nome": "Debora G.",
-   "quando": "há 5 meses",
-   "texto": "Atendimento de excelência e diferenciado. Produtos de qualidade e top de linha! Já é minha segunda compra, super recomendo!!",
-   "nota": 5
+   "texto": "A minha experiência foi maravilhosa tive um super atendimento, super atencioso tirou todas as minhas dúvidas como trabalho no centro da cidade a entrega foi muito rápida tbm agradeço ao entregador muito educado e paciente porque teve que me",
+   "nota": 5,
+   "fotos": [
+    "/loja/img/rev/r9-0.webp"
+   ],
+   "avatar": "/loja/img/rev/a9.webp"
   },
   {
    "nome": "Sidney V.",
    "quando": "há 4 meses",
    "texto": "Produto de excelência, vale muito a pena. Entrega tudo, vendedor atencioso e de confiança.",
-   "nota": 5
+   "nota": 5,
+   "fotos": [
+    "/loja/img/rev/r12-0.webp"
+   ],
+   "avatar": "/loja/img/rev/a12.webp"
+  },
+  {
+   "nome": "Valesca A.",
+   "quando": "há 1 mês",
+   "texto": "Relógio lindo, eu amei a compra e chegou tudo certinho..vale muito a pena! 😍⌚",
+   "nota": 5,
+   "fotos": [
+    "/loja/img/rev/r10-0.webp"
+   ],
+   "avatar": "/loja/img/rev/a10.webp"
+  },
+  {
+   "nome": "Monique S.",
+   "quando": "há 1 mês",
+   "texto": "Excelente atendimento, tirou todas as minhas duvidas e escolhi um relógio ideal pra meu esposo. Ele amou o relógio! Indico e comprarei novamente.",
+   "nota": 5,
+   "fotos": [
+    "/loja/img/rev/r19-0.webp"
+   ],
+   "avatar": "/loja/img/rev/a19.webp"
+  },
+  {
+   "nome": "Samantha L.",
+   "quando": "há 5 meses",
+   "texto": "Fui muito bem atendida desde o primeiro contato com a loja, estava ansiosa pela minha compra e me surpreendi após o produto chegar em minha casa, tudo com muito capricho e cuidado, tive algumas dificuldades onde foram esclarecidas com toda",
+   "nota": 5,
+   "fotos": [
+    "/loja/img/rev/r20-0.webp"
+   ],
+   "avatar": "/loja/img/rev/a20.webp"
+  },
+  {
+   "nome": "Enoque P.",
+   "quando": "há 7 meses",
+   "texto": "O vendedor Heitor, fez uma atendimento muito show comigo no WhatsApp, tirou minhas dúvidas do Smartwatch Modelo Séries 11 Ultra, sobre valor, os brindes e o melhor de tudo foi o Heitor conseguir colocar a minha entrega no mesmo dia aqui no",
+   "nota": 5,
+   "fotos": [
+    "/loja/img/rev/r16-0.webp"
+   ],
+   "avatar": "/loja/img/rev/a16.webp"
+  },
+  {
+   "nome": "Luiz V.",
+   "quando": "há 1 mês",
+   "texto": "Heitor foi super simpático e solicito. Respondeu todas as dúvidas, explicou tudo. Super recomendo.",
+   "nota": 5,
+   "fotos": [
+    "/loja/img/rev/r11-0.webp"
+   ],
+   "avatar": "/loja/img/rev/a11.webp"
+  },
+  {
+   "nome": "Eduarda B.",
+   "quando": "há 1 ano",
+   "texto": "atendimento rápido, respeitoso e atencioso! meu atendimento foi via whatsapp, ainda não tive a oportunidade de ir na loja física, mas foram 10 do início ao fim do atendimento! produtos ótimos e de ótima qualidade!!",
+   "nota": 5,
+   "fotos": [
+    "/loja/img/rev/r14-0.webp",
+    "/loja/img/rev/r14-1.webp",
+    "/loja/img/rev/r14-2.webp"
+   ],
+   "avatar": "/loja/img/rev/a14.webp"
+  },
+  {
+   "nome": "Ana P.",
+   "quando": "há 1 ano",
+   "texto": "Apaixonada por esse smartwatch! Ele funciona perfeitamente, e a bateria dura bastante mesmo após alguns dias de uso. O Heitor foi super atencioso, desde a compra até o suporte para configurar o relógio. É incrível como ele se conecta",
+   "nota": 5,
+   "fotos": [
+    "/loja/img/rev/r22-0.webp",
+    "/loja/img/rev/r22-1.webp",
+    "/loja/img/rev/r22-2.webp"
+   ],
+   "avatar": "/loja/img/rev/a22.webp"
+  },
+  {
+   "nome": "Luciema O.",
+   "quando": "há 8 meses",
+   "texto": "Produto excelente e atendimento nota mil! Super indico 🤩",
+   "nota": 5,
+   "fotos": [
+    "/loja/img/rev/r27-0.webp",
+    "/loja/img/rev/r27-1.webp"
+   ],
+   "avatar": "/loja/img/rev/a27.webp"
+  },
+  {
+   "nome": "Aline M.",
+   "quando": "há 1 ano",
+   "texto": "Comprei meu smartwatch,e super recomendo a loja,atendimento excelente,desde do Instagram,ao WhatsApp e ao entregador... foram super atenciosos comigo,tirando todas as minhas dúvidas,ganhei mimos, ganhei descanso! GENTE, só comprem,confiem! Sucesso a vcs sempre!",
+   "nota": 5,
+   "fotos": [
+    "/loja/img/rev/r28-0.webp",
+    "/loja/img/rev/r28-1.webp",
+    "/loja/img/rev/r28-2.webp"
+   ],
+   "avatar": "/loja/img/rev/a28.webp"
+  },
+  {
+   "nome": "Danielle C.",
+   "quando": "há 9 meses",
+   "texto": "Primeiro comprei o relógio pra mim, mas meu filho gostou e assim comprei pra ele também. Relógio de qualidade, funcional. Entrega de confiança, super atendida, suporte de qualidade",
+   "nota": 5,
+   "fotos": [
+    "/loja/img/rev/r29-0.webp"
+   ],
+   "avatar": "/loja/img/rev/a29.webp"
+  },
+  {
+   "nome": "Caroline G.",
+   "quando": "há 1 ano",
+   "texto": "Atendimento top e diferenciado do início ao fim! Mesmo antes de finalizar a compra, o suporte foi excelente. O relógio chegou direitinho e ainda recebemos um tutorial completo com o passo a passo. Super indico!",
+   "nota": 5,
+   "fotos": [
+    "/loja/img/rev/r30-0.webp"
+   ],
+   "avatar": "/loja/img/rev/a30.webp"
+  },
+  {
+   "nome": "Taísa K.",
+   "quando": "há 11 meses",
+   "texto": "Estou muito feliz de ter achado essa loja! Atendimento Maravilhoso e super rápido e o smartwatch de ótima qualidade!!! Podem confiar! Vale muito à pena!",
+   "nota": 5,
+   "fotos": [
+    "/loja/img/rev/r33-0.webp",
+    "/loja/img/rev/r33-1.webp"
+   ],
+   "avatar": "/loja/img/rev/a33.webp"
+  },
+  {
+   "nome": "Jacqueline B.",
+   "quando": "há 7 meses",
+   "texto": "Amei, atendimento nota mil, envio no mesmo dia da compra. Tudo certinho ♥️",
+   "nota": 5,
+   "fotos": [
+    "/loja/img/rev/r34-0.webp"
+   ],
+   "avatar": "/loja/img/rev/a34.webp"
+  },
+  {
+   "nome": "Denise S.",
+   "quando": "há 1 ano",
+   "texto": "Ameeei demais minha compra. Surreal de tão perfeita. E o atendimento?? Nota mil. Em breve farei mais comprinha com certeza!",
+   "nota": 5,
+   "fotos": [
+    "/loja/img/rev/r35-0.webp"
+   ],
+   "avatar": "/loja/img/rev/a35.webp"
+  },
+  {
+   "nome": "Arthur M.",
+   "quando": "há 5 meses",
+   "texto": "Aparelho excelente! Entrega mega rápida! Comprem pois vale muito a pena!",
+   "nota": 5,
+   "fotos": [
+    "/loja/img/rev/r45-0.webp",
+    "/loja/img/rev/r45-1.webp"
+   ],
+   "avatar": "/loja/img/rev/a45.webp"
+  },
+  {
+   "nome": "Soraya S.",
+   "quando": "há 2 anos",
+   "texto": "Simplesmente apaixonada por esse relógio. Vendedor super atencioso. Indico com toda certeza. Podem comprar sem medo.",
+   "nota": 5,
+   "fotos": [
+    "/loja/img/rev/r51-0.webp",
+    "/loja/img/rev/r51-1.webp"
+   ],
+   "avatar": "/loja/img/rev/a51.webp"
+  },
+  {
+   "nome": "Luane P.",
+   "quando": "há 1 ano",
+   "texto": "Amei meu relógio as pulseiras top ainda veio o brinde o fone super recomendo",
+   "nota": 5,
+   "fotos": [
+    "/loja/img/rev/r55-0.webp",
+    "/loja/img/rev/r55-1.webp"
+   ],
+   "avatar": "/loja/img/rev/a55.webp"
   }
  ],
  "faq": [
@@ -1388,5 +1554,103 @@
    "p": "Qual tamanho é ideal pra mim?",
    "r": "Mini 42mm é ideal para pulsos finos, Pro 46mm para pulsos médios e Ultra 49mm para pulsos maiores. Se ficar na dúvida, chama a gente no WhatsApp que te ajudamos a escolher."
   }
+ ],
+ "categorias": [
+  {
+   "slug": "series-11",
+   "nome": "Lançamentos Series 11",
+   "curto": "Series 11",
+   "desc": "Lançamento com kit completo de brindes",
+   "img": "/loja/img/p/series-11-mini-42mm-1.webp",
+   "menu": true,
+   "produtos": [
+    "series-11-ultra-49mm",
+    "series-11-pro-46mm",
+    "series-11-mini-42mm"
+   ]
+  },
+  {
+   "slug": "para-elas",
+   "nome": "Para elas",
+   "desc": "Modelos delicados para pulsos finos",
+   "img": "/loja/img/p/series-11-mini-42mm-7.webp",
+   "menu": true,
+   "produtos": [
+    "series-11-mini-42mm",
+    "gt5-mini-redondo-41mm",
+    "series-11-pro-46mm",
+    "pulse-mini-gps",
+    "run-mini-gps"
+   ]
+  },
+  {
+   "slug": "para-eles",
+   "nome": "Para eles",
+   "desc": "Modelos maiores e robustos",
+   "img": "/loja/img/p/smartwatch-galaxy-47mm-5.webp",
+   "menu": true,
+   "produtos": [
+    "series-11-ultra-49mm",
+    "series-11-pro-46mm",
+    "smartwatch-galaxy-47mm",
+    "rex-4-militar",
+    "raptor-gps",
+    "vulcan-gps",
+    "run-pro-gps"
+   ]
+  },
+  {
+   "slug": "gps",
+   "nome": "Esportivos com GPS",
+   "curto": "Esportivos GPS",
+   "desc": "GPS integrado, Strava e resistência à água",
+   "img": "/loja/img/p/raptor-gps-2.webp",
+   "menu": true,
+   "produtos": [
+    "raptor-gps",
+    "pulse-mini-gps",
+    "vulcan-gps",
+    "run-pro-gps",
+    "run-mini-gps"
+   ]
+  },
+  {
+   "slug": "redondos",
+   "nome": "Modelos redondos",
+   "curto": "Redondos",
+   "desc": "Design clássico, do minimalista ao robusto",
+   "img": "/loja/img/p/rex-4-militar-1.webp",
+   "menu": true,
+   "produtos": [
+    "rex-4-militar",
+    "gt5-mini-redondo-41mm",
+    "smartwatch-galaxy-47mm"
+   ]
+  },
+  {
+   "slug": "a-prova-dagua",
+   "nome": "À prova d’água",
+   "desc": "Para nadar, correr na chuva e treinar pesado",
+   "img": "/loja/img/p/vulcan-gps-3.webp",
+   "produtos": [
+    "rex-4-militar",
+    "raptor-gps",
+    "pulse-mini-gps",
+    "vulcan-gps"
+   ]
+  },
+  {
+   "slug": "pulseiras",
+   "nome": "Pulseiras",
+   "desc": "Mais de 40 modelos para combinar",
+   "img": "/pulseiras/img/OC05.webp",
+   "link": "/pulseiras",
+   "produtos": []
+  }
+ ],
+ "home": [
+  "series-11",
+  "para-elas",
+  "gps"
  ]
 }
