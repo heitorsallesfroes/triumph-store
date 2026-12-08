@@ -52,6 +52,9 @@
     },
     "api/pulseiras.js": {
       "includeFiles": "api/_lib/pulseiras/**"
+    },
+    "api/insta.js": {
+      "memory": 1024
     }
   }
 }
