@@ -1,6 +1,14 @@
 {
   "rewrites": [
     {
+      "source": "/loja/categoria/:slug",
+      "destination": "/loja/index.html"
+    },
+    {
+      "source": "/loja/categoria/:slug/",
+      "destination": "/loja/index.html"
+    },
+    {
       "source": "/loja/produto/:slug",
       "destination": "/loja/index.html"
     },
