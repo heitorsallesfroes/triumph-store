@@ -254,12 +254,12 @@ body.temcompra .fwa{bottom:calc(84px + env(safe-area-inset-bottom,0px))}
 .vazio{padding:40px 0;text-align:center;color:var(--mut)}
 
 /* faixa corrida */
-.mq{background:#0f0f0f;color:#fff;overflow:hidden;white-space:nowrap;font-size:12.5px;font-weight:500;padding-top:env(safe-area-inset-top,0px)}
+.mq{background:#f1f1f1;color:#1d2b4f;overflow:hidden;white-space:nowrap;font-size:12.5px;font-weight:500;padding-top:env(safe-area-inset-top,0px)}
 .mq .tr{display:inline-flex;animation:mq 38s linear infinite;padding-block:9px}
 .mq:hover .tr{animation-play-state:paused}
 .mq span{padding:0 26px;display:inline-flex;align-items:center;gap:8px}
-.mq span::after{content:"✦";color:var(--or);margin-left:26px;font-size:10px}
-.mq b{color:var(--or);font-weight:600}
+.mq span::after{content:"•";color:#c3141c;margin-left:26px;font-size:10px}
+.mq b{color:#1d2b4f;font-weight:700}
 @keyframes mq{to{transform:translateX(-50%)}}
 @media(prefers-reduced-motion:reduce){.mq .tr{animation-duration:120s}}
 /* menu lateral */
@@ -274,7 +274,9 @@ body.temcompra .fwa{bottom:calc(84px + env(safe-area-inset-bottom,0px))}
 .mdr nav a img{width:44px;height:44px;border-radius:50%;object-fit:cover;object-position:50% 55%;background:var(--soft)}
 .mdr nav small{display:block;font-weight:400;color:var(--mut);font-size:12px}
 .mdr .sep{height:1px;background:var(--line);margin:8px 10px}
-/* banner de natal */
+/* banner */
+.bnr{display:block;background:#efe3d2}.bnr img{width:100%;height:auto;display:block}
+/* banner de natal antigo */
 .xmas{position:relative;overflow:hidden;color:#fff;background:radial-gradient(120% 90% at 85% 20%,#d41f29 0,#a90f18 45%,#6d070d 100%)}
 .xmas::before{content:"";position:absolute;inset:0;opacity:.55;background-image:radial-gradient(circle,#fff 1.2px,transparent 1.6px),radial-gradient(circle,rgba(255,255,255,.7) 1px,transparent 1.4px);background-size:46px 46px,29px 29px;background-position:0 0,13px 17px;mask-image:linear-gradient(180deg,#000 0,rgba(0,0,0,.35) 70%,transparent)}
 .xmas .w{position:relative;display:grid;grid-template-columns:1fr 1fr;gap:28px;align-items:center;padding-block:34px 38px}
@@ -339,10 +341,24 @@ body.temcompra .fwa{bottom:calc(84px + env(safe-area-inset-bottom,0px))}
 .lb img{max-width:100%;max-height:100%;border-radius:12px}
 .lb .x{position:absolute;top:calc(12px + env(safe-area-inset-top,0px));right:12px;width:44px;height:44px;border-radius:50%;border:0;background:rgba(255,255,255,.18);color:#fff;font-size:22px}
 .logo img{height:30px;width:auto}
+
+.trust{display:grid!important;grid-template-columns:repeat(4,1fr)!important;gap:12px!important;padding-block:22px!important;border-bottom:1px solid #2a2a2a}
+.tb{display:flex;align-items:center;gap:12px}
+.tb i{font-style:normal;flex:0 0 44px;height:44px;border-radius:12px;background:#222;display:grid;place-items:center;font-size:20px}
+.tb b{color:#fff;font-size:14px;display:block}.tb small{color:#9a9a9a;font-size:12px;margin:0!important}
+@media(max-width:760px){.trust{grid-template-columns:1fr 1fr!important}}
+.pay{display:flex!important;flex-direction:column;gap:14px!important;border-top:1px solid #2a2a2a;padding-block:22px!important}
+.pm{display:flex;flex-wrap:wrap;gap:8px}
+.pm span{height:34px;min-width:58px;padding:0 10px;border-radius:7px;background:#fff;display:inline-flex;align-items:center;justify-content:center;font:700 13px/1 Poppins,sans-serif;letter-spacing:.02em}
+.pm .pix{color:#32bcad}.pm .visa{color:#1a1f71;font-style:italic;font-size:15px}.pm .mc{color:#222;font-size:11px;gap:2px}.pm .mc i{width:14px;height:14px;border-radius:50%;background:#eb001b;display:inline-block}.pm .mc i+i{background:#f79e1b;margin-left:-7px;margin-right:4px;opacity:.9}
+.pm .elo{background:#111;color:#fff;border:1px solid #444;font-size:15px}.pm .amex{background:#2e77bc;color:#fff}.pm .hiper{color:#b3131b}
+.legal{font-size:12px;color:#8d8d8d;line-height:1.6}
+.card .vbtn{position:absolute;left:8px;bottom:8px;width:34px;height:34px;border-radius:50%;border:0;background:rgba(255,255,255,.92);display:grid;place-items:center;box-shadow:0 4px 12px rgba(0,0,0,.2);padding:0}
+.card .vbtn svg{width:13px;height:13px;margin-left:2px}
+.slides video{background:#000}
 </style></head>
 <body>
-<div class="mq" aria-label="Avisos"><div class="tr" id="mqt"></div></div>
-<div class="fechado" id="fechado" hidden></div>
+<div class="mq" aria-label="Avisos"><div class="tr" id="mqt"><span>🎄 <b>Promoção de Natal</b> com kit de brindes</span><span>🚚 <b>Entrega HOJE</b> em Niterói, SG e Rio</span><span>💳 Até <b>10x sem juros</b> no cartão</span><span>💸 <b>Desconto no Pix</b></span><span>⭐ <b>5,0 no Google</b> · +500 avaliações</span><span>📦 <b>Frete grátis</b> para todo o RJ</span><span>📍 <b>Loja física</b> no Centro de Niterói</span><span>🎄 <b>Promoção de Natal</b> com kit de brindes</span><span>🚚 <b>Entrega HOJE</b> em Niterói, SG e Rio</span><span>💳 Até <b>10x sem juros</b> no cartão</span><span>💸 <b>Desconto no Pix</b></span><span>⭐ <b>5,0 no Google</b> · +500 avaliações</span><span>📦 <b>Frete grátis</b> para todo o RJ</span><span>📍 <b>Loja física</b> no Centro de Niterói</span><span>🎄 <b>Promoção de Natal</b> com kit de brindes</span><span>🚚 <b>Entrega HOJE</b> em Niterói, SG e Rio</span><span>💳 Até <b>10x sem juros</b> no cartão</span><span>💸 <b>Desconto no Pix</b></span><span>⭐ <b>5,0 no Google</b> · +500 avaliações</span><span>📦 <b>Frete grátis</b> para todo o RJ</span><span>📍 <b>Loja física</b> no Centro de Niterói</span><span>🎄 <b>Promoção de Natal</b> com kit de brindes</span><span>🚚 <b>Entrega HOJE</b> em Niterói, SG e Rio</span><span>💳 Até <b>10x sem juros</b> no cartão</span><span>💸 <b>Desconto no Pix</b></span><span>⭐ <b>5,0 no Google</b> · +500 avaliações</span><span>📦 <b>Frete grátis</b> para todo o RJ</span><span>📍 <b>Loja física</b> no Centro de Niterói</span></div></div>
 <header class="top">
   <div class="w">
     <button class="ib hb" id="bMenu" aria-label="Menu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
@@ -357,6 +373,12 @@ body.temcompra .fwa{bottom:calc(84px + env(safe-area-inset-bottom,0px))}
 <main id="app"></main>
 
 <footer>
+  <div class="w trust">
+    <div class="tb"><i>🔒</i><div><b>Site seguro</b><small>Conexão protegida (SSL)</small></div></div>
+    <div class="tb"><i>⭐</i><div><b>5,0 no Google</b><small>+500 avaliações reais</small></div></div>
+    <div class="tb"><i>🛡️</i><div><b>Compra segura</b><small>Garantia e suporte pós-venda</small></div></div>
+    <div class="tb"><i>📍</i><div><b>Loja física</b><small>Centro de Niterói</small></div></div>
+  </div>
   <div class="w">
     <div>
       <a class="logo" href="/loja" data-link style="color:#fff;margin-bottom:10px"><img src="/loja/img/coroa-natal.png" alt="" width="37" height="30">Triumph Store</a>
@@ -366,6 +388,8 @@ body.temcompra .fwa{bottom:calc(84px + env(safe-area-inset-bottom,0px))}
     <div><h4>Categorias</h4><div id="fcats"></div></div>
     <div><h4>Atendimento</h4><a id="fWa" href="#" target="_blank" rel="noopener">WhatsApp (21) 98092-1808</a><a href="https://instagram.com/store_triumph" target="_blank" rel="noopener">Instagram @store_triumph</a><a href="/privacidade">Privacidade</a><small id="fHor"></small></div>
   </div>
+  <div class="w pay"><div><h4>Formas de pagamento</h4><div class="pm"><span class="pix">◆ pix</span><span class="visa">VISA</span><span class="mc"><i></i><i></i>mastercard</span><span class="elo">elo</span><span class="amex">AMEX</span><span class="hiper">Hipercard</span></div></div>
+  <div class="legal">Triumph Store Smartwatches · CNPJ 49.923.481/0001-04<br>Rua Quinze de Novembro, 106 – Sala 908 – Centro, Niterói/RJ · CEP 24020-125<br>© 2026 Triumph Store. Preços e condições válidos para compras pelo site e WhatsApp.</div></div>
 </footer>
 
 <a class="fwa" id="fwa" href="#" target="_blank" rel="noopener" aria-label="Falar no WhatsApp"><svg viewBox="0 0 32 32" fill="#fff"><path d="M16 3a13 13 0 0 0-11.2 19.6L3 29l6.6-1.7A13 13 0 1 0 16 3zm0 23.6c-2 0-3.9-.5-5.6-1.5l-.4-.2-3.9 1 1-3.8-.3-.4A10.6 10.6 0 1 1 16 26.6zm5.8-7.9c-.3-.2-1.9-.9-2.2-1s-.5-.2-.7.2-.8 1-1 1.2-.4.2-.7.1a8.7 8.7 0 0 1-4.3-3.8c-.3-.6.3-.5 1-1.7.1-.2 0-.4 0-.5l-1-2.4c-.3-.6-.5-.5-.7-.5h-.6a1.2 1.2 0 0 0-.9.4 3.6 3.6 0 0 0-1.1 2.7 6.3 6.3 0 0 0 1.3 3.3 14.4 14.4 0 0 0 5.5 4.9c2 .9 2.8 1 3.9.8a3.3 3.3 0 0 0 2.1-1.5 2.7 2.7 0 0 0 .2-1.5c-.1-.2-.3-.3-.6-.4z"/></svg></a>
@@ -407,7 +431,7 @@ function card(p){
   const tags=(p.tags||[]).map((t,i)=>`<span class="tag ${i?'gr':'or'}">${esc(t)}</span>`).join('');
   const dots=(p.cores||[]).map(c=>`<i style="background:${esc(c.hex)}" title="${esc(c.nome)}"></i>`).join('');
   return `<a class="card" href="/loja/produto/${esc(p.slug)}" data-link>
-    <div class="ph"><img src="${esc(p.fotos[0])}" alt="${esc(p.nome)}" loading="lazy"><div class="tags">${tags}</div></div>
+    <div class="ph"><img src="${esc(p.fotos[0])}" alt="${esc(p.nome)}" loading="lazy"><div class="tags">${tags}</div>${p.video?`<button class="vbtn" data-vid="${esc(p.slug)}" aria-label="Ver vídeo do ${esc(p.nome)}"><svg viewBox="0 0 10 12"><path d="M0 0l10 6-10 6z" fill="#111"/></svg></button>`:''}</div>
     <div class="bd"><div class="nm">${esc(p.nome)}</div><div class="sub">${esc(p.resumo||'')}</div>
     <div class="dots">${dots}</div>
     <div class="de">${p.de?brl0(p.de):''}</div>
@@ -438,12 +462,7 @@ function home(){
   const cats=C.categorias.map(c=>`<a class="cat" href="${c.link||'/loja/categoria/'+esc(c.slug)}" ${c.link?'':'data-link'}><div class="ci"><img src="${esc(c.img)}" alt="" loading="lazy"></div><span>${esc(c.nome)}</span></a>`).join('');
   const destaque=C.home.map(s=>C.categorias.find(c=>c.slug===s)).filter(Boolean);
   $('#app').innerHTML=`
-  <section class="xmas"><div class="w">
-    <div><span class="pill">🎄 ${esc(h.selo)}</span><h1>${h.titulo}</h1>
-      <ul class="lst">${h.itens.map(i=>`<li><i>${i.e}</i><span>${i.t}</span></li>`).join('')}</ul>
-      <div class="btns"><a class="btn wh" href="/loja/categoria/series-11" data-link>Ver ofertas de Natal</a><a class="btn gl" href="${wa('Olá! Vim pelo site e quero aproveitar a promoção de Natal 🎄')}" target="_blank" rel="noopener">Falar no WhatsApp</a></div></div>
-    <div class="ph"><img src="${esc(h.imagem)}" alt="Smartwatches Series 11 nas cores prata, rose gold e preto" fetchpriority="high"><span class="rib">🎁 Kit de brindes</span><div class="px"><small>Series 11 a partir de</small><b>10x ${brl(h.parcela)}</b><em>ou ${brl0(h.pix)} no Pix</em></div></div>
-  </div></section>
+  <a class="bnr" href="/loja/categoria/series-11" data-link aria-label="Natal Triumph: smartwatch com kit de brindes, até 10x sem juros e entrega grátis. Ver ofertas"><picture><source media="(min-width:761px)" srcset="/loja/img/banner-natal-d.webp" width="1920" height="720"><img src="/loja/img/banner-natal-m.webp" width="1080" height="1200" alt="Natal Triumph: smartwatch + brindes. Até 10x sem juros, entrega grátis em todo o RJ e receba hoje em Niterói e Rio. Ganhe fone Bluetooth, 3 pulseiras, case e película." fetchpriority="high"></picture></a>
   <div class="w"><div class="cats">${cats}</div></div>
   ${destaque.slice(0,1).map(c=>secao(c)).join('')}
   ${revSec()}
@@ -518,8 +537,8 @@ function produto(slug){
   </div>
   ${revSec()}
   <div class="buybar" id="buybar"><div class="t"><small>${esc(p.nome)}</small><b>${p.parcelas}x ${brl(parc(p))}</b> <small>ou ${brl0(p.pix)} no Pix</small></div><button class="btn or" id="comprar2">Comprar</button></div>`;
-  const gal=()=>{const f=fotos();$('#slides').innerHTML=f.map((u,i)=>`<img src="${esc(u)}" alt="${esc(p.nome)} foto ${i+1}" ${i?'loading="lazy"':''}>`).join('');
-    $('#thumbs').innerHTML=f.map((u,i)=>`<button aria-current="${!i}" data-i="${i}" aria-label="Foto ${i+1}"><img src="${esc(u)}" alt="" loading="lazy"></button>`).join('');
+  const gal=()=>{const f=fotos().map(u=>({t:'i',u}));if(p.video)f.splice(1,0,{t:'v',u:p.video,c:p.video_capa||f[0].u});$('#slides').innerHTML=f.map((x,i)=>x.t==='v'?`<video src="${esc(x.u)}" poster="${esc(x.c)}" controls playsinline preload="none"></video>`:`<img src="${esc(x.u)}" alt="${esc(p.nome)} foto ${i+1}" ${i?'loading="lazy"':''}>`).join('');
+    $('#thumbs').innerHTML=f.map((x,i)=>`<button aria-current="${!i}" data-i="${i}" aria-label="${x.t==='v'?'Vídeo':'Foto '+(i+1)}" style="position:relative"><img src="${esc(x.t==='v'?x.c:x.u)}" alt="" loading="lazy">${x.t==='v'?'<span style="position:absolute;inset:0;display:grid;place-items:center;background:rgba(0,0,0,.35);color:#fff;font-size:18px">▶</span>':''}</button>`).join('');
     $$('#thumbs button').forEach(b=>b.onclick=()=>{const s=$('#slides');s.scrollTo({left:s.clientWidth*+b.dataset.i,behavior:'smooth'})});};
   gal();
   $('#slides').addEventListener('scroll',e=>{const i=Math.round(e.target.scrollLeft/e.target.clientWidth);$$('#thumbs button').forEach((b,j)=>b.setAttribute('aria-current',i===j))},{passive:true});
@@ -573,7 +592,8 @@ function rota(){
   if(m)produto(decodeURIComponent(m[1]));else if(k)categoria(decodeURIComponent(k[1]));else home();
   if(location.hash){const el=document.getElementById(location.hash.slice(1));if(el)setTimeout(()=>el.scrollIntoView(),30)}else window.scrollTo(0,0);
 }
-document.addEventListener('click',e=>{const a=e.target.closest('a[data-link]');if(!a||e.metaKey||e.ctrlKey)return;const u=new URL(a.href,location.href);if(u.origin!==location.origin)return;e.preventDefault();
+document.addEventListener('click',e=>{const vb=e.target.closest('.vbtn');if(vb){e.preventDefault();e.stopPropagation();const p=C.produtos.find(x=>x.slug===vb.dataset.vid);if(p)abreVideo({src:p.video,capa:p.video_capa||p.fotos[0],link:'/loja/produto/'+p.slug,cta:'Ver '+p.nome});return}
+  const a=e.target.closest('a[data-link]');if(!a||e.metaKey||e.ctrlKey)return;const u=new URL(a.href,location.href);if(u.origin!==location.origin)return;e.preventDefault();
   if(u.pathname===location.pathname&&u.hash){const el=document.getElementById(u.hash.slice(1));history.replaceState(null,'',u.pathname+u.hash);if(el)el.scrollIntoView({behavior:'smooth'});return}
   history.pushState(null,'',u.pathname+u.search+u.hash);rota()});
 addEventListener('popstate',rota);
@@ -588,8 +608,6 @@ fetch('/loja/catalogo.json',{cache:'no-cache'}).then(r=>r.json()).then(d=>{
   C=d;contaSacola();
   $('#fwa').href=wa('Olá! Vim pelo site da Triumph Store 😊');$('#fWa').href=$('#fwa').href;
   $('#fEnd').textContent=C.loja.endereco;$('#fHor').textContent=C.loja.horario_texto;
-  const f=statusLoja();if(f){$('#fechado').textContent=f;$('#fechado').hidden=false}
-  const av=(C.avisos||[]).map(a=>`<span>${a}</span>`).join('');$('#mqt').innerHTML=av+av+av+av;
   const lk=c=>c.link?`href="${esc(c.link)}"`:`href="/loja/categoria/${esc(c.slug)}" data-link`;
   $('#menuD').innerHTML=C.categorias.filter(c=>c.menu).map(c=>`<a ${lk(c)}>${esc(c.curto||c.nome)}</a>`).join('')+'<a href="/loja#loja" data-link>Loja física</a>';
   $('#menuM').innerHTML=C.categorias.map(c=>`<a ${lk(c)}><img src="${esc(c.img)}" alt=""><span>${esc(c.nome)}<small>${esc(c.desc||'')}</small></span></a>`).join('')+`<div class="sep"></div><a href="/loja#avaliacoes" data-link>⭐ Avaliações</a><a href="/loja#loja" data-link>📍 Loja física</a><a href="${wa('Olá! Vim pelo site 😊')}" target="_blank" rel="noopener">💬 Falar no WhatsApp</a>`;
