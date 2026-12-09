@@ -12,7 +12,7 @@ import AdTaxBreakdown from '../components/AdTaxBreakdown';
 import {
   TrendingUp, DollarSign, ShoppingCart, Package, Truck,
   Bike, BarChart3, MapPin, Star, ShoppingBag, Target, Zap, FileDown,
-  ChevronLeft, ChevronRight, ChevronDown,
+  ChevronLeft, ChevronRight, ChevronDown, Eye, X,
 } from 'lucide-react';
 import { fetchAllRows, monthOfText, monthOfBRT, yearOfBRT } from '../lib/resumoAnualCalc';
 import { useErpRefresh } from '../lib/erpRefresh';
@@ -179,6 +179,7 @@ export default function ResumoMensal() {
   const [motoboyExtras, setMotoboyExtras] = useState(0);
   const [motoboyDeliveryFees, setMotoboyDeliveryFees] = useState(0);
   const [smallSales, setSmallSales] = useState<any[]>([]);
+  const [showShareModal, setShowShareModal] = useState(false);
   const [loading, setLoading] = useState(true);
   const [expandedCity, setExpandedCity] = useState<{ type: string; city: string } | null>(null);
 
@@ -916,6 +917,13 @@ export default function ResumoMensal() {
               <div className="flex items-center gap-2">
                 <Zap size={20} className="text-orange-400" />
                 <h2 className="text-lg font-bold text-white">Resultado Consolidado</h2>
+                <button
+                  onClick={() => setShowShareModal(true)}
+                  className="ml-auto p-1.5 rounded-lg bg-gray-700/80 hover:bg-gray-600 text-gray-400 hover:text-white transition-colors"
+                  title="Ver resumo do mês para compartilhar"
+                >
+                  <Eye size={14} />
+                </button>
               </div>
               <p className="text-gray-500 text-xs mt-0.5">
                 Smartwatches + Pequenas Vendas — {MONTHS[selected.month - 1]} {selected.year}
@@ -1431,6 +1439,76 @@ export default function ResumoMensal() {
           </div>
         </>
       )}
+      {showShareModal && (() => {
+        // ROAS consolidado: faturamento de smartwatches + pequenas vendas ÷ ads (com imposto)
+        const roasTotal = adSpend > 0 ? consolidadoBruto / adSpendReal : null;
+        const roasTotalCfg = roasTotal !== null ? getRoasConfig(roasTotal) : null;
+        const totalVendas = sales.length + smallSales.length;
+        return (
+          <div
+            className="fixed inset-0 z-50 flex items-center justify-center p-4"
+            style={{ background: 'rgba(0,0,0,0.85)' }}
+            onClick={() => setShowShareModal(false)}
+          >
+            <div
+              className="relative w-full max-w-sm rounded-2xl overflow-hidden"
+              style={{ background: 'var(--bg-card)', border: '1px solid var(--border-main)' }}
+              onClick={e => e.stopPropagation()}
+            >
+              <div className="absolute top-0 left-0 right-0 h-1 bg-gradient-to-r from-orange-500 via-yellow-400 to-orange-600" />
+              <button
+                onClick={() => setShowShareModal(false)}
+                className="absolute top-4 right-4 p-1.5 rounded-full hover:bg-white/10 transition-colors z-10"
+                style={{ color: 'var(--text-secondary)' }}
+              >
+                <X size={16} />
+              </button>
+
+              <div className="px-8 pt-10 pb-8">
+                <div className="text-center mb-8">
+                  <p className="text-xs font-bold tracking-[0.25em] uppercase text-orange-400 mb-1">Triumph Store</p>
+                  <p className="text-xs" style={{ color: 'var(--text-secondary)' }}>{MONTHS[selected.month - 1]} {selected.year}</p>
+                  <div className="mt-4 h-px" style={{ background: 'var(--border-main)' }} />
+                </div>
+
+                <div className="space-y-4">
+                  <div className="rounded-xl px-5 py-4" style={{ background: '#0d1a0d', border: '1px solid #1a3a1a' }}>
+                    <p className="text-xs font-semibold text-green-600 uppercase tracking-widest mb-1">🚀 Faturamento Total</p>
+                    <p className="text-3xl font-black text-green-400 tracking-tight">{fmt(consolidadoBruto)}</p>
+                    <p className="text-xs text-green-800 mt-1">{totalVendas} {totalVendas === 1 ? 'venda' : 'vendas'} no mês</p>
+                    <p className="text-xs text-green-700 mt-0.5">Smartwatches: {fmt(totalBruto)}{swCount > 0 ? ` (${swCount} un.)` : ''}</p>
+                    <p className="text-xs text-green-700 mt-0.5">Pequenas vendas: {fmt(smallSalesRevenue)} ({smallSales.length})</p>
+                  </div>
+
+                  <div className="rounded-xl px-5 py-4" style={{ background: '#1a0d0d', border: '1px solid #3a1a1a' }}>
+                    <p className="text-xs font-semibold text-red-500 uppercase tracking-widest mb-1">💸 Investido em Ads</p>
+                    <p className="text-3xl font-black text-red-400 tracking-tight">{fmt(adSpendReal)}</p>
+                    <AdTaxBreakdown bruto={adSpend} fontSize={11} />
+                  </div>
+
+                  <div className="rounded-xl px-5 py-4" style={{ background: '#1a1200', border: '1px solid #3a2a00' }}>
+                    <p className="text-xs font-semibold text-orange-500 uppercase tracking-widest mb-1">🎯 ROAS Total</p>
+                    {roasTotal !== null ? (
+                      <div className="flex items-baseline gap-3">
+                        <p className={`text-3xl font-black tracking-tight ${roasTotalCfg!.color}`}>{roasTotal.toFixed(2)}x</p>
+                        <span className={`text-sm font-semibold ${roasTotalCfg!.color}`}>{roasTotalCfg!.label}</span>
+                      </div>
+                    ) : (
+                      <p className="text-3xl font-black text-gray-600">—</p>
+                    )}
+                    <p className="text-xs mt-1" style={{ color: 'var(--text-secondary)' }}>Smartwatches + pequenas vendas ÷ ads</p>
+                  </div>
+                </div>
+
+                <div className="mt-8">
+                  <div className="h-px mb-4" style={{ background: 'var(--border-main)' }} />
+                  <p className="text-center text-xs tracking-widest uppercase" style={{ color: 'var(--text-secondary)' }}>triumphstore.com.br</p>
+                </div>
+              </div>
+            </div>
+          </div>
+        );
+      })()}
     </div>
   );
 }
