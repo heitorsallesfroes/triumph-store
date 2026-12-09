@@ -27,6 +27,11 @@ const sortProducts = (list: any[]) =>
   [...list].sort((a, b) => {
     const md = modelRank(a.model) - modelRank(b.model);
     if (md !== 0) return md;
+    // Modelos fora da lista: agrupa pelo nome do modelo, para as cores do mesmo modelo ficarem juntas
+    if (modelRank(a.model) === MODEL_ORDER.length) {
+      const nd = (a.model || '').localeCompare(b.model || '', 'pt-BR');
+      if (nd !== 0) return nd;
+    }
     const cd = colorRank(a.color) - colorRank(b.color);
     if (cd !== 0) return cd;
     return (a.color || '').localeCompare(b.color || '');
