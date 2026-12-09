@@ -60,13 +60,17 @@ export default function Settings() {
   const [storeForm, setStoreForm] = useState<Record<string, string>>({});
   const [feeForm, setFeeForm] = useState<Record<string, string>>({});
   const [packagingCost, setPackagingCost] = useState('2.00');
+  // Mês a partir do qual o custo de embalagem digitado vale (meses anteriores mantêm o custo antigo)
+  const [packagingFrom, setPackagingFrom] = useState(currentMonthStr());
+  const [packagingBase, setPackagingBase] = useState(2);
+  const [packagingHistory, setPackagingHistory] = useState<{ from: string; value: number }[]>([]);
   const [adTaxPercent, setAdTaxPercent] = useState('13.83');
   const [linkStartDate, setLinkStartDate] = useState('2099-01-01');
 
   useEffect(() => { loadConfig(); }, []);
 
   // "Atualizar" do topo: relê a configuração; se algo foi mudado e não salvo, o botão pergunta antes
-  const formNow = JSON.stringify([storeForm, feeForm, packagingCost, adTaxPercent, linkStartDate]);
+  const formNow = JSON.stringify([storeForm, feeForm, packagingCost, packagingFrom, adTaxPercent, linkStartDate]);
   const [savedForm, setSavedForm] = useState<string | null>(null);
   useEffect(() => { if (!loadingConfig) setSavedForm(formNow); }, [loadingConfig, savedAt]); // eslint-disable-line react-hooks/exhaustive-deps
   useErpDirty(savedForm !== null && formNow !== savedForm);
@@ -94,7 +98,13 @@ export default function Settings() {
       });
       setFeeForm(nextFeeForm);
 
-      setPackagingCost(Number(map.packaging_cost).toFixed(2));
+      const base = Number(map.packaging_cost) || 0;
+      const history = parsePackagingHistory(map.packaging_cost_history);
+      const month = currentMonthStr();
+      setPackagingBase(base);
+      setPackagingHistory(history);
+      setPackagingFrom(month);
+      setPackagingCost(packagingCostAt(base, history, month).toFixed(2));
       setAdTaxPercent(toPercentDisplay(map.ad_tax_rate));
       setLinkStartDate(map.fee_link_start_date || '2099-01-01');
     } catch (e) {
@@ -121,7 +131,15 @@ export default function Settings() {
         });
       });
 
-      rows.push({ key: 'packaging_cost', value: Number(packagingCost).toFixed(2) });
+      // Custo de embalagem: grava uma mudança valendo a partir do mês escolhido, sem mexer nos meses anteriores
+      const newCost = Number(Number(packagingCost).toFixed(2));
+      if (/^\d{4}-\d{2}$/.test(packagingFrom) && Number.isFinite(newCost)
+          && newCost !== packagingCostAt(packagingBase, packagingHistory, packagingFrom)) {
+        const nextHistory = [...packagingHistory.filter(c => c.from !== packagingFrom), { from: packagingFrom, value: newCost }]
+          .sort((a, b) => a.from.localeCompare(b.from));
+        rows.push({ key: 'packaging_cost_history', value: JSON.stringify(nextHistory) });
+        setPackagingHistory(nextHistory);
+      }
       rows.push({ key: 'ad_tax_rate', value: fromPercentDisplay(adTaxPercent) });
       if (/^\d{4}-\d{2}-\d{2}$/.test(linkStartDate)) rows.push({ key: 'fee_link_start_date', value: linkStartDate });
 
@@ -407,6 +425,22 @@ export default function Settings() {
                     />
                   </div>
                   <div>
+                    <label className="block text-sm font-medium text-gray-300 mb-1.5">Custo de embalagem vale a partir de</label>
+                    <input
+                      type="month"
+                      value={packagingFrom}
+                      onChange={e => setPackagingFrom(e.target.value)}
+                      className={inputClass}
+                    />
+                    <p className="text-xs text-gray-500 mt-1">
+                      Os meses anteriores continuam com o custo que tinham.
+                      {packagingHistory.length > 0 && (
+                        <> Histórico: R$ {packagingBase.toFixed(2).replace('.', ',')} até a 1ª mudança
+                          {packagingHistory.map(c => `; R$ ${c.value.toFixed(2).replace('.', ',')} desde ${c.from.slice(5)}/${c.from.slice(0, 4)}`).join('')}.</>
+                      )}
+                    </p>
+                  </div>
+                  <div>
                     <label className="block text-sm font-medium text-gray-300 mb-1.5">Imposto sobre ads (%)</label>
                     <div className="relative">
                       <input
@@ -520,4 +554,28 @@ export default function Settings() {
       </div>
     </div>
   );
+}
+
+function currentMonthStr(): string {
+  const now = new Date();
+  return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}`;
+}
+
+function parsePackagingHistory(raw: string | undefined): { from: string; value: number }[] {
+  try {
+    const list = JSON.parse(raw || '[]');
+    if (!Array.isArray(list)) return [];
+    return list
+      .filter((c: any) => /^\d{4}-\d{2}$/.test(String(c?.from)) && Number.isFinite(Number(c?.value)))
+      .map((c: any) => ({ from: String(c.from), value: Number(c.value) }))
+      .sort((a, b) => a.from.localeCompare(b.from));
+  } catch {
+    return [];
+  }
+}
+
+function packagingCostAt(base: number, history: { from: string; value: number }[], month: string): number {
+  let cost = base;
+  for (const c of history) if (c.from <= month) cost = c.value;
+  return cost;
 }

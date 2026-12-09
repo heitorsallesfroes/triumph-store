@@ -7,7 +7,7 @@ import {
 import { supabase } from '../lib/supabase';
 import { calculateCardFee } from '../lib/cardFees';
 import { toAdSpendReal } from '../lib/adTax';
-import { getConfigNumber } from '../lib/systemConfig';
+import { getPackagingCost } from '../lib/systemConfig';
 import AdTaxBreakdown from '../components/AdTaxBreakdown';
 import {
   TrendingUp, DollarSign, ShoppingCart, Package, Truck,
@@ -318,7 +318,7 @@ export default function ResumoMensal() {
   const totalCustoEntregas = totalMotoboyDeliveries + totalCorreiosDeliveries + motoboyExtras;
 
   const swCount         = saleItems.filter(i => (i.products as any)?.category === 'smartwatch').reduce((s, i) => s + i.quantity, 0);
-  const packagingCostPerUnit = getConfigNumber('packaging_cost');
+  const packagingCostPerUnit = getPackagingCost(`${selected.year}-${String(selected.month).padStart(2, '0')}`);
   const custoEmbalagens = swCount * packagingCostPerUnit;
   const lucroSmartwatch = totalLiquido - totalCustoProdutos - totalCustoEntregas - adSpend - operationalCosts - custoEmbalagens;
   const margemSmartwatch = totalBruto > 0 ? (lucroSmartwatch / totalBruto) * 100 : 0;

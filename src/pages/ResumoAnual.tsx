@@ -9,7 +9,7 @@ import {
 import { supabase } from '../lib/supabase';
 import { calculateCardFee } from '../lib/cardFees';
 import { getAdSpendBreakdown, toAdSpendReal } from '../lib/adTax';
-import { getConfigNumber } from '../lib/systemConfig';
+import { getPackagingCost } from '../lib/systemConfig';
 import { loadYearMonths } from '../lib/resumoAnualCalc';
 import { useErpRefresh } from '../lib/erpRefresh';
 
@@ -53,7 +53,7 @@ export default function ResumoAnual() {
       const months = await loadYearMonths(supabase, y, {
         currentMonthStr,
         calculateCardFee,
-        packagingCost: getConfigNumber('packaging_cost'),
+        packagingCostFor: getPackagingCost,
       });
 
       const byMonth: MonthData[] = months.map((m, i) => ({

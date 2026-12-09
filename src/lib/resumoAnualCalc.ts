@@ -80,7 +80,7 @@ const CARD_METHODS = ['credit_card', 'debit_card', 'payment_link'];
 export async function loadYearMonths(
   supabase: any,
   year: number,
-  opts: { currentMonthStr: string; calculateCardFee: CardFeeFn; packagingCost: number },
+  opts: { currentMonthStr: string; calculateCardFee: CardFeeFn; packagingCostFor: (monthStr: string) => number },
 ): Promise<MonthResult[]> {
   const y = year;
   const yStart = `${y}-01-01`;
@@ -172,7 +172,7 @@ export async function loadYearMonths(
     motoboyFeesSmall: feesSmM[idx],
     smallSales: smallM[idx],
     calculateCardFee: opts.calculateCardFee,
-    packagingCost: opts.packagingCost,
+    packagingCost: opts.packagingCostFor(`${y}-${String(idx + 1).padStart(2, '0')}`),
   }));
 }
 

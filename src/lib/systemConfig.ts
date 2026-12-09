@@ -66,7 +66,10 @@ const DEFAULTS: Record<string, string> = {
   fee_link_ea_credit_11: '0.1173',
   fee_link_ea_credit_12: '0.1233',
 
+  // Custo de embalagem: packaging_cost vale para os meses antes de qualquer mudança;
+  // packaging_cost_history lista as mudanças, cada uma valendo a partir do mês "from" (AAAA-MM).
   packaging_cost: '2.00',
+  packaging_cost_history: '[{"from":"2026-12","value":2.5}]',
   ad_tax_rate: '0.1383',
 };
 
@@ -107,6 +110,31 @@ export function getConfigNumber(key: string): number {
   const raw = cache[key] ?? DEFAULTS[key];
   const n = Number(raw);
   return Number.isFinite(n) ? n : 0;
+}
+
+export interface PackagingChange { from: string; value: number }
+
+// Mudanças de custo de embalagem, em ordem de mês.
+export function getPackagingHistory(): PackagingChange[] {
+  try {
+    const list = JSON.parse(getConfigString('packaging_cost_history') || '[]');
+    if (!Array.isArray(list)) return [];
+    return list
+      .filter((c: any) => /^\d{4}-\d{2}$/.test(String(c?.from)) && Number.isFinite(Number(c?.value)))
+      .map((c: any) => ({ from: String(c.from), value: Number(c.value) }))
+      .sort((a, b) => a.from.localeCompare(b.from));
+  } catch {
+    return [];
+  }
+}
+
+// Custo de embalagem por unidade que vale no mês (AAAA-MM). Sem mês: o mês atual.
+export function getPackagingCost(monthStr?: string): number {
+  const now = new Date();
+  const month = monthStr || `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}`;
+  let cost = getConfigNumber('packaging_cost');
+  for (const c of getPackagingHistory()) if (c.from <= month) cost = c.value;
+  return cost;
 }
 
 export function getConfigDefaults(): Record<string, string> {
