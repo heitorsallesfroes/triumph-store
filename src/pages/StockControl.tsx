@@ -34,6 +34,8 @@ const sortProducts = (list: any[]) =>
 
 export default function StockControl() {
   const [products, setProducts] = useState<Product[]>([]);
+  // Todos, inclusive os desativados (para o histórico de encomendas)
+  const [allProducts, setAllProducts] = useState<Product[]>([]);
   const [loading, setLoading] = useState(true);
   const [searchTerm, setSearchTerm] = useState('');
   const [categoryFilter, setCategoryFilter] = useState<'all' | 'smartwatch' | 'acessorio'>('all');
@@ -120,8 +122,11 @@ const [showStockSummary, setShowStockSummary] = useState(false);
         .select('*')
         .order('model', { ascending: true });
       if (error) throw error;
-      setProducts(data || []);
-      loadSalesVelocity(data || []);
+      // Produtos desativados na aba Produtos não aparecem no estoque
+      const ativos = (data || []).filter((p: any) => p.ativo !== false);
+      setAllProducts(data || []);
+      setProducts(ativos);
+      loadSalesVelocity(ativos);
     } catch (error) {
       console.error('Error loading products:', error);
     } finally {
@@ -696,7 +701,7 @@ const [showStockSummary, setShowStockSummary] = useState(false);
       </div>
 
       {activeTab === 'encomendas' && (() => {
-        const productMap = new Map(products.map((p: any) => [p.id, p]));
+        const productMap = new Map(allProducts.map((p: any) => [p.id, p]));
         const filtered = allStockOrders.filter(o =>
           orderStatusFilter === 'all' ? true : o.status === orderStatusFilter
         );
@@ -1286,7 +1291,7 @@ const [showStockSummary, setShowStockSummary] = useState(false);
           o.status === 'pending' &&
           (o.notes?.trim() || '(Sem observação)') === confirmReceiveGroup
         );
-        const productMap = new Map(products.map((p: any) => [p.id, p]));
+        const productMap = new Map(allProducts.map((p: any) => [p.id, p]));
         return (
           <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
             <div className="bg-gray-800 rounded-xl w-full max-w-md border border-gray-700 max-h-[90vh] overflow-y-auto">
