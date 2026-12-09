@@ -21,6 +21,12 @@ const CAT = {
     { id: 'p3', model: 'Smartwatch S11 Pro Rose', color: 'Gold', price: 327, cost: 100, current_stock: 3 },
     { id: 'm2', model: 'Smartwatch W11 Mini', color: 'Prata', price: 327, cost: 100, current_stock: 35 },
     { id: 'g2', model: 'Smartwatch GT5 Mini', color: 'Prata', price: 327, cost: 100, current_stock: 1 },
+    { id: 'm1', model: 'Smartwatch W11 Mini', color: 'Preto', price: 0, cost: 80, current_stock: 28 },
+    { id: 'bp-b', model: 'Pulseira Aço Milanese Preta', color: '45/49mm', price: 0, cost: 10, current_stock: -59 },
+    { id: 'bp-s', model: 'Pulseira Aço Milanese Preta', color: '38/41mm', price: 0, cost: 10, current_stock: -24 },
+    { id: 'bp-22', model: 'Pulseira Aço Milanese Preta', color: '22mm', price: 0, cost: 10, current_stock: -4 },
+    { id: 'os-b', model: 'Pulseira Oceano Starlight', color: '45/49mm', price: 0, cost: 8, current_stock: -8 },
+    { id: 'os-s', model: 'Pulseira Oceano Starlight', color: '38/41mm', price: 0, cost: 8, current_stock: -8 },
   ],
   accessories: [
     { id: 'mi-s', name: 'Pulseira Aço Milanese Rose Gold 38/41mm', cost: 12 },
@@ -55,6 +61,13 @@ const tests = [
     const r = plain(SO.orderToSale(SO.parseOrder('/p/PR2-MI02-LI22-LI22'), CAT, S));
     assert.deepEqual(r.accessories.map((x) => [x.accessory_id, x.quantity]), [['mi-b', 1], ['li-b', 2]]);
     assert.deepEqual(r.manual, [{ name: 'Pulseiras extras (1)', price: 24.9, cost: 0, quantity: 1 }]);
+  }],
+  ['pulseiras cadastradas como produto (o pedido real MN1-MI01-OC12): 38/41mm no Mini; relógio sem preço = 327', () => {
+    const r = plain(SO.orderToSale(SO.parseOrder('/p/MN1-MI01-OC12'), CAT, S));
+    assert.deepEqual(r.items.map((x) => [x.product_id, x.unit_price]), [['m1', 327], ['bp-s', 0], ['os-s', 0]]);
+    assert.equal(r.missing.length, 0);
+    const u = plain(SO.orderToSale(SO.parseOrder('/p/UL1-MI01-OC12'), CAT, S));
+    assert.deepEqual(u.items.map((x) => x.product_id), ['u1', 'bp-b', 'os-b']);
   }],
   ['o que não existe vai para "não achei"', () => {
     const r = plain(SO.orderToSale(SO.parseOrder('/p/PR2-TR01-AL02'), CAT, S));

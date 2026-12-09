@@ -20,7 +20,9 @@
   // nomes da categoria como podem estar no cadastro de acessórios do ERP (tenta na ordem)
   const CAT_ALIASES = { 'Aço Milanese': ['milanese'], 'Couro': ['couro'], 'Lisas': ['lisa', 'silicone'], 'Loop Alpina': ['alpina', 'alpine'], 'Oceano': ['oceano', 'ocean'], 'Trail Loop': ['trail'] };
   const FREE = 2;
+  const SITE_PRICE = 327; // 10x R$ 32,70 no cartão (Pix R$ 307)
   const OFFER = { 1: 24.9, 2: 44.9, 3: 64.9 }; // pulseiras extras (mesmos valores da página)
+  // tamanhos das pulseiras no cadastro: Mini = 38/41mm; Pro e Ultra = 45/49mm (22mm é de outro relógio)
   const SIZES = { small: ['38', '40', '41'], big: ['42', '44', '45', '46', '49'] };
   const LINK_RE = /\/p\/((?:UL|PR|MN|[A-Z]{2})\d{1,2}(?:-[A-Z]{2}\d{1,2})*)/;
 
@@ -38,7 +40,7 @@
   const fold = (s) => String(s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
   // "Preta"/"Preto" → "pret" (a busca acha pedaço no meio da palavra)
   const stems = (s) => fold(s).replace(/c\//g, ' ').split(/[^a-z0-9]+/).filter(Boolean).map((w) => (w.length >= 5 && /[ao]$/.test(w) ? w.slice(0, -1) : w));
-  const sizesOf = (name) => (fold(name).match(/\b(3[89]|4\d)\b/g) || []);
+  const sizesOf = (name) => (fold(name).match(/(?<!\d)\d{2}(?!\d)/g) || []);
 
   const bandLabel = (code) => { const x = ITEMS[code]; return x ? `${x[0]} - ${x[1]}` : code; };
   const watchLabel = (code) => { const w = WATCHES[code]; return w ? `${w.nome} ${w.cor}` : code; };
@@ -53,10 +55,14 @@
     return (inStock || hits[0]).item.row;
   }
 
-  function findAccessory(accessories, code, size, search) {
+  // 2.22.1: a pulseira pode estar cadastrada como PRODUTO ("Pulseira Aço Milanese Preta - 45/49mm") ou como acessório
+  function findBand(catalog, code, size, search) {
     const x = ITEMS[code];
     if (!x) return null;
-    const cands = (accessories || []).map((a) => ({ label: String(a.name || ''), row: a }));
+    const cands = [
+      ...(catalog.products || []).map((p) => ({ label: `${p.model}${p.color ? ` - ${p.color}` : ''}`, kind: 'p', row: p })),
+      ...(catalog.accessories || []).map((a) => ({ label: String(a.name || ''), kind: 'a', row: a })),
+    ];
     const want = size ? SIZES[size] : null;
     for (const alias of CAT_ALIASES[x[0]] || [fold(x[0])]) {
       let hits = search.searchItems(cands, [alias, ...stems(x[1])].join(' ')).map((h) => h.item);
@@ -64,14 +70,14 @@
       if (want) {
         const fit = hits.filter((h) => { const s = sizesOf(h.label); return !s.length || s.some((n) => want.includes(n)); });
         if (!fit.length) continue;
-        hits = fit.sort((a, b) => (sizesOf(b.label).length ? 1 : 0) - (sizesOf(a.label).length ? 1 : 0) || a.label.length - b.label.length);
+        hits = fit.sort((a, b) => (sizesOf(b.label).length ? 1 : 0) - (sizesOf(a.label).length ? 1 : 0) || (a.kind === b.kind ? 0 : a.kind === 'p' ? -1 : 1) || a.label.length - b.label.length);
       } else {
         // sem o tamanho (pedido só de pulseiras): só se não houver dúvida de tamanho
         const sz = new Set(hits.map((h) => sizesOf(h.label).join('/')));
         if (sz.size > 1) return null;
         hits.sort((a, b) => a.label.length - b.label.length);
       }
-      return hits[0].row;
+      return { kind: hits[0].kind, row: hits[0].row };
     }
     return null;
   }
@@ -85,15 +91,20 @@
     const size = order.watch ? WATCHES[order.watch].size : null;
     if (order.watch) {
       const p = findProduct(cat.products, order.watch, search);
-      if (p) { out.items.push({ product_id: p.id, quantity: 1, unit_price: Number(p.price) || 0, unit_cost: Number(p.cost) || 0 }); out.found.push(watchLabel(order.watch)); }
+      // preço do site (cartão) quando o cadastro está sem preço
+      if (p) { out.items.push({ product_id: p.id, quantity: 1, unit_price: Number(p.price) || SITE_PRICE, unit_cost: Number(p.cost) || 0 }); out.found.push(watchLabel(order.watch)); }
       else out.missing.push({ label: watchLabel(order.watch), query: WATCHES[order.watch].q });
     }
     [...order.kit, ...order.extras].forEach((code) => {
-      const a = findAccessory(cat.accessories, code, size, search);
+      const b = findBand(cat, code, size, search);
       const label = `Pulseira ${bandLabel(code)}`;
-      if (a) {
-        const ex = out.accessories.find((y) => y.accessory_id === a.id);
-        if (ex) ex.quantity += 1; else out.accessories.push({ accessory_id: a.id, quantity: 1, cost: Number(a.cost) || 0 });
+      if (b && b.kind === 'p') {
+        const ex = out.items.find((y) => y.product_id === b.row.id);
+        if (ex) ex.quantity += 1; else out.items.push({ product_id: b.row.id, quantity: 1, unit_price: 0, unit_cost: Number(b.row.cost) || 0 });
+        out.found.push(label);
+      } else if (b) {
+        const ex = out.accessories.find((y) => y.accessory_id === b.row.id);
+        if (ex) ex.quantity += 1; else out.accessories.push({ accessory_id: b.row.id, quantity: 1, cost: Number(b.row.cost) || 0 });
         out.found.push(label);
       } else {
         const x = ITEMS[code];

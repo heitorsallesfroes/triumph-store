@@ -20,7 +20,7 @@ de etiqueta, sempre com o nome junto:
   `wa_labels`, `wa_contacts` e `wa_contact_labels`). Ficam só no nosso
   sistema e são a base dos follows e dos disparos.
 
-Versão atual: **2.22.0** (precisa do **Google Chrome 111 ou mais novo**)
+Versão atual: **2.22.1** (precisa do **Google Chrome 111 ou mais novo**)
 
 ---
 
@@ -802,6 +802,11 @@ guardada.
 ---
 
 ## O que mudou
+
+### 2.22.1 — Pedido do site: pulseiras cadastradas como produto
+- As pulseiras do kit agora são achadas também nos **produtos** do ERP (ex.: "Pulseira Aço Milanese Preta - 45/49mm"),
+  não só nos acessórios: Mini pega a **38/41mm**; Pro e Ultra, a **45/49mm** (a de 22mm fica de fora).
+- Relógio com preço zerado no cadastro entra com **R$ 327** (preço do site no cartão); mude se for Pix.
 
 ### 2.22.0 — 💰 Venda já preenchida com o pedido do site
 - Quando o cliente manda o pedido pela página do site (a mensagem com o link `/p/PR2-MI02-LI22`, dos últimos 7 dias),
