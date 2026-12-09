@@ -12428,6 +12428,7 @@
         const info = await waRequest('chatSaleInfo', { chatId }, { timeout: 4000 });
         if (vs.form === f && info && info.ad) f.ad = info.ad;
         if (vs.form === f && info) f.saleInfo = info;
+        if (vs.form === f && info && info.order) applySiteOrder(f, info.order.text);
       } catch { /* sem anúncio nas mensagens carregadas */ }
       // anúncio registrado da conversa (wa_ad_attribution): a origem fica "anúncio" sozinha
       try {
@@ -12451,6 +12452,22 @@
       }
       renderVendas();
     }
+  }
+
+  // 2.22.0: pedido feito pelo site (link /p/<códigos> na conversa): o relógio e as pulseiras já entram nos produtos.
+  // Só preenche o formulário vazio; o que não achar no ERP fica na nota com um botão para buscar.
+  function applySiteOrder(f, text) {
+    const SO = globalThis.TspSiteOrder;
+    if (!SO || !globalThis.TspSearch || f.items.length || f.accessories.length || f.manual.length) return;
+    const order = SO.parseOrder(text);
+    if (!order) return;
+    const r = SO.orderToSale(order, vs.catalog || {}, globalThis.TspSearch);
+    if (!r.items.length && !r.accessories.length && !r.missing.length) return;
+    if (f.targetValue && r.items.length) r.items[0].unit_price = f.targetValue; // 📈: o valor da compra
+    f.items.push(...r.items);
+    f.accessories.push(...r.accessories);
+    f.manual.push(...r.manual);
+    f.siteOrder = { summary: r.summary, missing: r.missing };
   }
 
   // 2.6.3: telefone e nome SÓ desta conversa (📈, 💰). Telefone: @c.us = os dígitos do id; @lid = o que o
@@ -12559,6 +12576,23 @@
     if (!f.chatId) root.append(el('div', 'ed-note', 'Abra uma conversa individual no WhatsApp.'));
     if (f.targetValue) root.append(el('div', 'ed-note cv-target', `Valor da compra no 📈: ${TS.money(f.targetValue)}. O 1º produto entra com esse valor; ao registrar, a venda fica ligada à compra.`));
     if (cat.error) root.append(el('div', 'ed-msg err', `Não consegui carregar os dados do ERP: ${cat.error}`));
+    if (f.siteOrder) {
+      const so = el('div', 'ed-note vd-site-order');
+      so.append(el('div', null, `🛒 Pedido do site: ${f.siteOrder.summary}. Já coloquei nos produtos, confira.`));
+      if (f.siteOrder.missing.length) {
+        const miss = el('div', 'vd-name-opts');
+        miss.append(el('span', null, 'Não achei no ERP (toque para buscar): '));
+        f.siteOrder.missing.forEach((m) => {
+          const b = el('button', 'chip', m.label);
+          b.type = 'button';
+          b.addEventListener('click', () => { f.search = m.query; f.open.produtos = true; f.searchFocus = true; renderVendas(); });
+          miss.append(b);
+        });
+        so.append(miss);
+      }
+      so.append(fbtn('ed-mini', 'Limpar o pedido', () => { f.items = []; f.accessories = []; f.manual = []; f.item_suppliers = {}; f.siteOrder = null; renderVendas(); }));
+      root.append(so);
+    }
 
     // Contas ao vivo: os pedaços que mudam sem redesenhar tudo (para não perder o cursor)
     const live = [];

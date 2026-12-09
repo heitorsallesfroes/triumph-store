@@ -1125,7 +1125,16 @@
       }
       if (location && addressText) break;
     }
-    return { location, addressText, ad: adOf(msgs) };
+    // 2.22.0: o pedido mais recente feito pelo site (link /p/<códigos>) nos últimos 7 dias, de quem for a mensagem
+    let order = null;
+    const since = Date.now() / 1000 - 7 * 86400;
+    for (let i = msgs.length - 1; i >= 0; i--) {
+      const m = msgs[i];
+      if ((Number(safe(() => m.t, 0)) || 0) < since) break;
+      const body = safe(() => m.body, '');
+      if (typeof body === 'string' && /\/p\/[A-Z]{2}\d/.test(body)) { order = { text: body.slice(0, 2000), t: Number(safe(() => m.t, 0)) || 0 }; break; }
+    }
+    return { location, addressText, ad: adOf(msgs), order };
   }
 
   // ── Conversões (2.4.0): diagnóstico do anúncio da conversa (SÓ LEITURA) ──

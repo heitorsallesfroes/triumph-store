@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "Triumph Store - Biblioteca WhatsApp",
-  "version": "2.21.3",
+  "version": "2.22.0",
   "description": "Painel lateral no WhatsApp Web com as mensagens, áudios e mídias da aba WhatsApp do ERP Triumph Store.",
   "minimum_chrome_version": "111",
   "permissions": ["storage"],
@@ -28,7 +28,7 @@
     },
     {
       "matches": ["https://web.whatsapp.com/*"],
-      "js": ["data/nomes-br.js", "sale-calc.js", "product-search.js", "rich-parts-iso.js", "engine.js", "content.js"],
+      "js": ["data/nomes-br.js", "sale-calc.js", "product-search.js", "site-order.js", "rich-parts-iso.js", "engine.js", "content.js"],
       "run_at": "document_idle"
     }
   ]

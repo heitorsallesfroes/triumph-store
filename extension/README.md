@@ -20,7 +20,7 @@ de etiqueta, sempre com o nome junto:
   `wa_labels`, `wa_contacts` e `wa_contact_labels`). Ficam só no nosso
   sistema e são a base dos follows e dos disparos.
 
-Versão atual: **2.21.1** (precisa do **Google Chrome 111 ou mais novo**)
+Versão atual: **2.22.0** (precisa do **Google Chrome 111 ou mais novo**)
 
 ---
 
@@ -802,6 +802,15 @@ guardada.
 ---
 
 ## O que mudou
+
+### 2.22.0 — 💰 Venda já preenchida com o pedido do site
+- Quando o cliente manda o pedido pela página do site (a mensagem com o link `/p/PR2-MI02-LI22`, dos últimos 7 dias),
+  o **💰 Nova venda desta conversa** já abre com o **relógio (modelo + cor)** nos produtos e as **pulseiras do kit**
+  nos acessórios, no tamanho certo (Mini = 38/41, Pro e Ultra = 42/49). Pulseiras extras pagas entram também, com um
+  item "Pulseiras extras (n)" no valor da página.
+- Uma nota no topo mostra o pedido. O que não for achado no cadastro do ERP aparece como botão: toque e a busca já
+  abre com o nome. **Limpar o pedido** tira tudo. Só preenche o formulário vazio; nada é gravado sem você registrar.
+- Os códigos ficam em `site-order.js` (os mesmos de `public/pulseiras/index.html`). Teste: `node extension/tests/siteorder.test.cjs`.
 
 ### 2.21.1 — Etiquetar em massa: mais etiquetas que tiram da lista
 - Além de "Cliente", ficam de fora quem tem as etiquetas do WhatsApp **"Cliente Antigo"**, **"Pago"** e **"Comprou
