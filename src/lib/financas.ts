@@ -110,7 +110,7 @@ export function resumoMes(cats: Categoria[], fixos: Fixo[], lancs: Lancamento[],
     row.gasto = round2(row.gasto + Number(l.valor)); row.lancamentos++;
   }
   for (const f of fx) { const row = f.fixo.categoria_id && byCat.get(f.fixo.categoria_id); if (row) row.fixos = round2(row.fixos + f.valor); }
-  const porCategoria = [...byCat.values()].filter((r) => r.orcamento > 0 || r.gasto > 0 || r.fixos > 0);
+  const porCategoria = [...byCat.values()].filter((r) => r.orcamento > 0 || r.gasto > 0); // só o que tem orçamento ou gasto lançado
   if (semCat.lancamentos) porCategoria.push(semCat);
   const porGrupo: ResumoMes['porGrupo'] = { casa: { fixos: 0, orcado: 0, gasto: 0 }, pessoal: { fixos: 0, orcado: 0, gasto: 0 } };
   for (const f of fx) porGrupo[f.fixo.grupo].fixos = round2(porGrupo[f.fixo.grupo].fixos + f.valor);
