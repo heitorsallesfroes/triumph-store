@@ -4,7 +4,7 @@
 // - categoria pelo texto, mensagem do WhatsApp ("gasto 45 farmácia"), fatura (CSV Nubank/C6 e linhas coladas)
 import assert from 'node:assert/strict';
 import {
-  adivinhar, fixoNoMes, parcelaNoMes, parseFatura, parseMensagemGasto, parseValor, resumoMes, valorMensal, padraoDaDescricao, fimDoFixo,
+  acharCartao, competencia, faturaDe, parcelar, vencimentoDe, adivinhar, fixoNoMes, parcelaNoMes, parseFatura, parseMensagemGasto, parseValor, resumoMes, valorMensal, padraoDaDescricao, fimDoFixo,
   type Categoria, type Fixo, type Lancamento,
 } from '../../src/lib/financas.ts';
 
@@ -75,11 +75,11 @@ test('categoria pelo texto: regra, nome da categoria, palavras de fábrica', () 
 
 test('mensagem do WhatsApp', () => {
   const hoje = '2026-12-14';
-  assert.deepEqual(parseMensagemGasto('gasto 45 farmácia', hoje), { valor: 45, descricao: 'farmácia', data: hoje });
-  assert.deepEqual(parseMensagemGasto('Gastei 32,90 no ifood ontem', hoje), { valor: 32.9, descricao: 'ifood', data: '2026-12-13' });
-  assert.deepEqual(parseMensagemGasto('g 1.200 diarista 10/12', hoje), { valor: 1200, descricao: 'diarista', data: '2026-12-10' });
-  assert.deepEqual(parseMensagemGasto('gasto mercado R$ 230,50', hoje), { valor: 230.5, descricao: 'mercado', data: hoje });
-  assert.deepEqual(parseMensagemGasto('💸 18 padaria', hoje), { valor: 18, descricao: 'padaria', data: hoje });
+  assert.deepEqual(parseMensagemGasto('gasto 45 farmácia', hoje), { valor: 45, descricao: 'farmácia', data: hoje, parcelas: 1 });
+  assert.deepEqual(parseMensagemGasto('Gastei 32,90 no ifood ontem', hoje), { valor: 32.9, descricao: 'ifood', data: '2026-12-13', parcelas: 1 });
+  assert.deepEqual(parseMensagemGasto('g 1.200 diarista 10/12', hoje), { valor: 1200, descricao: 'diarista', data: '2026-12-10', parcelas: 1 });
+  assert.deepEqual(parseMensagemGasto('gasto mercado R$ 230,50', hoje), { valor: 230.5, descricao: 'mercado', data: hoje, parcelas: 1 });
+  assert.deepEqual(parseMensagemGasto('💸 18 padaria', hoje), { valor: 18, descricao: 'padaria', data: hoje, parcelas: 1 });
   assert.equal(parseMensagemGasto('vou ao mercado amanhã', hoje), null);
   assert.equal(parseMensagemGasto('gasto farmácia', hoje), null);
   assert.equal(parseMensagemGasto('gasto 28/12 cinema 40', '2027-01-05')?.data, '2026-12-28');
@@ -111,6 +111,45 @@ test('fatura: linhas coladas do app', () => {
   assert.deepEqual([r.linhas[1].descricao, r.linhas[1].parcela, r.linhas[1].valor], ['MAGAZINE LUIZA', '2/10', 199.9]);
   assert.equal(r.linhas[2].data, '2026-12-10');
   assert.equal(r.ignoradas, 1);
+});
+
+test('cartão: fatura certa pelo fechamento e vencimento', () => {
+  const c6 = { fechamento: 3, vencimento: 10 }; const nu = { fechamento: 25, vencimento: 5 };
+  assert.equal(faturaDe('2026-12-02', c6), '2026-12');
+  assert.equal(faturaDe('2026-12-03', c6), '2027-01');      // no dia do fechamento já vai pra próxima
+  assert.equal(faturaDe('2026-12-20', nu), '2027-01');      // fecha 25/12, vence 05/01
+  assert.equal(faturaDe('2026-12-26', nu), '2027-02');
+  assert.equal(faturaDe('2026-12-26', null), '2026-12');
+  assert.equal(vencimentoDe('2027-02', { vencimento: 31 }), '2027-02-28');
+  assert.equal(competencia({ data: '2026-12-26', fatura: '2027-02-01' }), '2027-02');
+  assert.equal(competencia({ data: '2026-12-26', fatura: null }), '2026-12');
+});
+
+test('compra parcelada: uma linha por fatura, centavos na 1ª', () => {
+  const p = parcelar(1000, 3, '2026-12-14', { fechamento: 3, vencimento: 10 });
+  assert.deepEqual(p, [{ valor: 333.34, parcela: '1/3', fatura: '2027-01' }, { valor: 333.33, parcela: '2/3', fatura: '2027-02' }, { valor: 333.33, parcela: '3/3', fatura: '2027-03' }]);
+  assert.deepEqual(parcelar(45, 1, '2026-12-14', null), [{ valor: 45, parcela: '', fatura: '2026-12' }]);
+});
+
+test('WhatsApp: cartão e parcelas na mensagem', () => {
+  const cartoes = [{ id: 'nu', nome: 'Nubank PJ', apelidos: 'nubank, nu', ativo: true }, { id: 'c6', nome: 'Cartão C6', apelidos: 'c6, c 6', ativo: true }];
+  const g = parseMensagemGasto('gasto 1200 tv 10x no nubank', '2026-12-14')!;
+  assert.deepEqual([g.valor, g.parcelas], [1200, 10]);
+  assert.deepEqual(acharCartao(g.descricao, cartoes), { cartao_id: 'nu', descricao: 'tv' });
+  assert.deepEqual(acharCartao('farmácia c6', cartoes), { cartao_id: 'c6', descricao: 'farmácia' });
+  assert.deepEqual(acharCartao('mercado no cartão c 6', cartoes), { cartao_id: 'c6', descricao: 'mercado' });
+  assert.deepEqual(acharCartao('numero da sorte', cartoes), { cartao_id: null, descricao: 'numero da sorte' });
+  assert.equal(parseMensagemGasto('gasto 300 sofá em 3x', '2026-12-14')!.parcelas, 3);
+});
+
+test('resumo: parcela conta no mês da fatura; pago marcado à mão', () => {
+  const l = [lanc({ id: 'p1', valor: 120, categoria_id: 'ifood', data: '2026-12-14', fatura: '2027-01-01' })];
+  assert.equal(resumoMes(CATS, [], l, '2026-12').totalGastoVariavel, 0);
+  assert.equal(resumoMes(CATS, [], l, '2027-01').totalGastoVariavel, 120);
+  const fx = [fixo({ id: 'cond', valor: 354.67 }), fixo({ id: 'fin', valor: 4506.46 })];
+  const r = resumoMes(CATS, fx, [], '2026-12', [{ id: 'x', fixo_id: 'cond', cartao_id: null, mes: '2026-12-01', pago_em: '2026-12-02', forma: 'Itaú PF', valor: 354.67 }]);
+  assert.equal(r.fixos.find((f) => f.fixo.id === 'cond')!.pago, true);
+  assert.equal(r.aPagar, 4506.46);
 });
 
 let fail = 0;

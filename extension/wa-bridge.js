@@ -1824,9 +1824,28 @@
     if (selfQueue.length > SELF_MAX) selfQueue.splice(0, selfQueue.length - SELF_MAX);
   }
 
+  // 2.24.0: e do SEU número pessoal mandando para o número da loja (só os números que você cadastrou no ERP:
+  // Finanças pessoais › Categorias e ajustes; o painel passa a lista com pfSetNumeros). Mensagem de cliente nunca sai.
+  let pfNumeros = [];
+  const digitsOf = (x) => String(x || '').replace(/\D/g, '');
+  async function onPersonalMessage(m) {
+    if (!pfNumeros.length) return;
+    const chatId = convChatId(m);
+    if (!/^[0-9]+@(c\.us|lid)$/.test(chatId)) return;
+    if (safe(() => m.type, '') !== 'chat') return;
+    const body = safe(() => m.body, '');
+    if (typeof body !== 'string' || !SELF_GASTO_RE.test(body)) return;
+    const phone = digitsOf(chatId.endsWith('@c.us') ? chatId.split('@')[0] : await cachedPn(chatId));
+    if (!phone || !pfNumeros.some((n) => n === phone || n.endsWith(phone.slice(-10)) || phone.endsWith(n.slice(-10)))) return;
+    const id = String(safe(() => m.id._serialized, '') || '');
+    if (!id || selfQueue.some((x) => x.id === id)) return;
+    selfQueue.push({ id, chatId, text: body.slice(0, 300), t: Number(safe(() => m.t, 0)) || Math.floor(Date.now() / 1000) });
+    if (selfQueue.length > SELF_MAX) selfQueue.splice(0, selfQueue.length - SELF_MAX);
+  }
+
   function onNewMessage(m) {
     try { onConvMessage(m); } catch { /* mensagem estranha: ignora */ }
-    try { if (safe(() => m.id.fromMe, false) === true) onSelfMessage(m); } catch { /* ignora */ }
+    try { if (safe(() => m.id.fromMe, false) === true) onSelfMessage(m); else Promise.resolve(onPersonalMessage(m)).catch(() => {}); } catch { /* ignora */ }
     try {
       if (safe(() => m.id.fromMe, false) === true) { onMyMessage(m); return; }
       if (safe(() => m.id.fromMe, true)) return;
@@ -2202,6 +2221,7 @@
     adLeads: () => adLeads(),
     myMessages: () => mineQueue.splice(0, mineQueue.length),
     selfGastos: () => selfQueue.splice(0, selfQueue.length), // 2.23.0
+    pfSetNumeros: (payload) => { pfNumeros = (Array.isArray(payload && payload.numeros) ? payload.numeros : []).map(digitsOf).filter((x) => /^\d{10,15}$/.test(x)).slice(0, 10); return { ok: true, n: pfNumeros.length }; }, // 2.24.0
     adAttributions: (payload) => adAttributions(payload),
     labelChatIds: (payload) => labelChatIds(payload),
     labelAllChats: (payload) => labelAllChats(payload), // 2.12.5

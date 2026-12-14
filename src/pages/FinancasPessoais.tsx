@@ -13,16 +13,18 @@ import { supabase } from '../lib/supabase';
 import { useErpDirty, useErpRefresh } from '../lib/erpRefresh';
 import { initialTab, writeTab } from '../lib/erpRoute';
 import {
-  PERIODOS, adivinhar, brl, dateKey, fimDoFixo, fold, mesCurto, mesDe, mesLabel, padraoDaDescricao, parseFatura, parseValor,
-  resumoMes, round2, somaMes, tabelaFaltando, valorMensal,
-  type Categoria, type Fixo, type Grupo, type Lancamento, type LinhaFatura, type Periodicidade, type Regra,
+  PERIODOS, adivinhar, brl, competencia, dateKey, faturaDe, fechamentoDe, fimDoFixo, fixoNoMes, fold, mesCurto, mesDe, mesLabel, padraoDaDescricao,
+  parcelar, parseFatura, parseValor, resumoMes, round2, somaMes, tabelaFaltando, valorMensal, vencimentoDe,
+  type Cartao, type Categoria, type Fixo, type Grupo, type Lancamento, type LinhaFatura, type Pagamento, type Periodicidade, type Regra,
 } from '../lib/financas';
 
 const PAGE = 'financas';
-const MIGRATION = 'supabase/migrations/20261214120000_financas_pessoais.sql';
-const TABS = ['resumo', 'lancamentos', 'fixos', 'fatura', 'categorias'] as const;
+const MIGRATION = 'supabase/migrations/20261214120000_financas_pessoais.sql e 20261214130000_financas_cartoes.sql';
+const TABS = ['resumo', 'lancamentos', 'cartoes', 'fixos', 'fatura', 'categorias'] as const;
 type Tab = (typeof TABS)[number];
 const CARTOES = ['Cartão C6', 'Nubank PJ', 'Itaú PF', 'Itaú PJ'];
+const FORMAS = ['Itaú PF', 'Itaú PJ', 'Nubank PJ', 'Cartão C6', 'Débito automático', 'Pix', 'Dinheiro'];
+const dm = (d: string) => `${d.slice(8, 10)}/${d.slice(5, 7)}`;
 const ORIGEM: Record<Lancamento['origem'], { label: string; icon: ReactNode; cls: string }> = {
   manual: { label: 'Manual', icon: <Pencil size={11} />, cls: 'bg-gray-700 text-gray-300' },
   whatsapp: { label: 'WhatsApp', icon: <MessageCircle size={11} />, cls: 'bg-green-500/15 text-green-400' },
@@ -44,6 +46,9 @@ export default function FinancasPessoais() {
   const [fixos, setFixos] = useState<Fixo[]>([]);
   const [lancs, setLancs] = useState<Lancamento[]>([]);
   const [regras, setRegras] = useState<Regra[]>([]);
+  const [cartoes, setCartoes] = useState<Cartao[]>([]);
+  const [pagamentos, setPagamentos] = useState<Pagamento[]>([]);
+  const [config, setConfig] = useState<Record<string, string>>({});
   const [loading, setLoading] = useState(true);
   const [missing, setMissing] = useState(false);
   const [erro, setErro] = useState<string | null>(null);
@@ -51,19 +56,25 @@ export default function FinancasPessoais() {
   const load = useCallback(async () => {
     setErro(null);
     const desde = `${somaMes(mesDe(hojeKey()), -24)}-01`;
-    const [c, f, l, r] = await Promise.all([
+    const [c, f, l, r, k, p, g] = await Promise.all([
       supabase.from('pf_categorias').select('*').order('ordem'),
       supabase.from('pf_fixos').select('*').order('descricao'),
       supabase.from('pf_lancamentos').select('*').gte('data', desde).order('data', { ascending: false }).order('created_at', { ascending: false }).limit(5000),
       supabase.from('pf_regras').select('*').order('padrao'),
+      supabase.from('pf_cartoes').select('*').order('ordem').order('nome'),
+      supabase.from('pf_pagamentos').select('*').gte('mes', desde).limit(5000),
+      supabase.from('pf_config').select('*'),
     ]);
-    const e = c.error || f.error || l.error || r.error;
+    const e = c.error || f.error || l.error || r.error || k.error || p.error || g.error;
     if (e) { if (tabelaFaltando(e)) setMissing(true); else setErro(errMsg(e)); setLoading(false); return; }
     setMissing(false);
     setCats((c.data || []).map((x) => ({ ...x, orcamento: num(x.orcamento) })) as Categoria[]);
     setFixos((f.data || []).map((x) => ({ ...x, valor: num(x.valor) })) as Fixo[]);
     setLancs((l.data || []).map((x) => ({ ...x, valor: num(x.valor) })) as Lancamento[]);
     setRegras((r.data || []) as Regra[]);
+    setCartoes((k.data || []).map((x) => ({ ...x, limite: x.limite == null ? null : num(x.limite) })) as Cartao[]);
+    setPagamentos((p.data || []).map((x) => ({ ...x, valor: x.valor == null ? null : num(x.valor) })) as Pagamento[]);
+    setConfig(Object.fromEntries((g.data || []).map((x) => [x.chave, x.valor])));
     setLoading(false);
   }, []);
   useEffect(() => { load(); }, [load]);
@@ -81,7 +92,7 @@ export default function FinancasPessoais() {
           <h1 className="text-3xl font-bold text-white flex items-center gap-3"><Wallet size={30} className="text-orange-500" /> Finanças pessoais</h1>
           <p className="text-gray-400 text-sm mt-1">Custo de vida da casa e pessoal. A loja fica em Custos Operacionais.</p>
         </div>
-        {tab !== 'categorias' && tab !== 'fixos' && <MesPicker mes={mes} onChange={setMes} />}
+        {tab !== 'categorias' && tab !== 'fatura' && <MesPicker mes={mes} onChange={setMes} />}
       </div>
 
       {missing && (
@@ -97,8 +108,8 @@ export default function FinancasPessoais() {
       )}
 
       <div className="flex flex-wrap gap-2 mb-5">
-        {([['resumo', 'Resumo', <Wallet size={15} />], ['lancamentos', 'Lançamentos', <ListChecks size={15} />], ['fixos', 'Contas fixas', <Repeat size={15} />],
-          ['fatura', 'Importar fatura', <Upload size={15} />], ['categorias', 'Categorias e orçamento', <Tags size={15} />]] as [Tab, string, ReactNode][]).map(([id, label, icon]) => (
+        {([['resumo', 'Resumo', <Wallet size={15} />], ['lancamentos', 'Lançamentos', <ListChecks size={15} />], ['cartoes', 'Cartões', <CreditCard size={15} />],
+          ['fixos', 'Contas fixas', <Repeat size={15} />], ['fatura', 'Importar fatura', <Upload size={15} />], ['categorias', 'Categorias e ajustes', <Tags size={15} />]] as [Tab, string, ReactNode][]).map(([id, label, icon]) => (
           <button key={id} onClick={() => choose(id)}
             className={`inline-flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-medium border transition-colors ${tab === id ? 'bg-orange-500/15 border-orange-500 text-orange-400' : 'border-gray-700 text-gray-400 hover:text-white hover:bg-gray-700'}`}>
             {icon}{label}
@@ -106,11 +117,12 @@ export default function FinancasPessoais() {
         ))}
       </div>
 
-      {!missing && tab === 'resumo' && <Resumo mes={mes} cats={cats} fixos={fixos} lancs={lancs} onTab={choose} />}
-      {!missing && tab === 'lancamentos' && <Lancamentos mes={mes} cats={cats} catById={catById} fixos={fixos} lancs={lancs} regras={regras} run={run} reload={load} />}
-      {!missing && tab === 'fixos' && <Fixos cats={cats} catById={catById} fixos={fixos} run={run} reload={load} />}
-      {!missing && tab === 'fatura' && <Fatura cats={cats} fixos={fixos} lancs={lancs} regras={regras} run={run} reload={load} onDone={() => choose('lancamentos')} />}
-      {!missing && tab === 'categorias' && <Categorias cats={cats} catById={catById} fixos={fixos} regras={regras} run={run} reload={load} />}
+      {!missing && tab === 'resumo' && <Resumo mes={mes} cats={cats} fixos={fixos} lancs={lancs} pagamentos={pagamentos} cartoes={cartoes} run={run} reload={load} onTab={choose} />}
+      {!missing && tab === 'lancamentos' && <Lancamentos mes={mes} cats={cats} catById={catById} fixos={fixos} lancs={lancs} regras={regras} cartoes={cartoes} run={run} reload={load} />}
+      {!missing && tab === 'cartoes' && <Cartoes mes={mes} setMes={setMes} cats={cats} fixos={fixos} lancs={lancs} cartoes={cartoes} pagamentos={pagamentos} run={run} reload={load} onImport={() => choose('fatura')} />}
+      {!missing && tab === 'fixos' && <Fixos mes={mes} cats={cats} catById={catById} fixos={fixos} pagamentos={pagamentos} run={run} reload={load} />}
+      {!missing && tab === 'fatura' && <Fatura cats={cats} fixos={fixos} lancs={lancs} regras={regras} cartoes={cartoes} run={run} reload={load} onDone={() => choose('lancamentos')} />}
+      {!missing && tab === 'categorias' && <Categorias cats={cats} catById={catById} fixos={fixos} regras={regras} config={config} run={run} reload={load} />}
     </div>
   );
 }
@@ -136,8 +148,9 @@ const Stat = ({ label, value, sub, tone = 'text-white' }: { label: string; value
 );
 
 // ───────────────────────── RESUMO ─────────────────────────
-function Resumo({ mes, cats, fixos, lancs, onTab }: { mes: string; cats: Categoria[]; fixos: Fixo[]; lancs: Lancamento[]; onTab: (t: Tab) => void }) {
-  const r = useMemo(() => resumoMes(cats, fixos, lancs, mes), [cats, fixos, lancs, mes]);
+function Resumo({ mes, cats, fixos, lancs, pagamentos, cartoes, run, reload, onTab }: CommonProps & { mes: string; cats: Categoria[]; fixos: Fixo[]; lancs: Lancamento[]; pagamentos: Pagamento[]; cartoes: Cartao[]; onTab: (t: Tab) => void }) {
+  const r = useMemo(() => resumoMes(cats, fixos, lancs, mes, pagamentos), [cats, fixos, lancs, mes, pagamentos]);
+  const faturas = cartoes.filter((c) => c.ativo).map((c) => ({ c, total: round2(lancs.filter((l) => l.cartao_id === c.id && l.fatura && mesDe(l.fatura) === mes).reduce((s, l) => s + l.valor, 0)), pago: pagamentos.find((p) => p.cartao_id === c.id && mesDe(p.mes) === mes) })).filter((x) => x.total > 0);
   const proximos = useMemo(() => Array.from({ length: 12 }, (_, i) => { const m = somaMes(mes, i); return { m, r: resumoMes(cats, fixos, [], m) }; }), [cats, fixos, mes]);
   const maxProx = Math.max(1, ...proximos.map((p) => p.r.previsto));
   const vazio = !fixos.length && !lancs.length;
@@ -151,7 +164,7 @@ function Resumo({ mes, cats, fixos, lancs, onTab }: { mes: string; cats: Categor
       )}
       <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
         <Stat label="Custo de vida previsto" value={brl(r.previsto)} sub="fixos + orçamento dos variáveis" tone="text-orange-400" />
-        <Stat label="Contas fixas" value={brl(r.totalFixos)} sub={`${r.fixos.length} contas no mês`} />
+        <Stat label="Contas fixas" value={brl(r.totalFixos)} sub={r.aPagar > 0 ? <span className="text-yellow-400">falta pagar {brl(r.aPagar)}</span> : <span className="text-green-400">todas pagas ✓</span>} />
         <Stat label="Variáveis: gasto até agora" value={brl(r.totalGastoVariavel)} sub={`de ${brl(r.totalOrcadoVariavel)} de orçamento`}
           tone={r.totalGastoVariavel > r.totalOrcadoVariavel && r.totalOrcadoVariavel > 0 ? 'text-red-400' : 'text-green-400'} />
         <Stat label="Total já gasto no mês" value={brl(r.realizado)} sub={r.semCategoria ? <button className="text-yellow-400 underline" onClick={() => onTab('lancamentos')}>{r.semCategoria} sem categoria</button> : 'fixos + variáveis lançados'} />
@@ -195,7 +208,7 @@ function Resumo({ mes, cats, fixos, lancs, onTab }: { mes: string; cats: Categor
         </div>
 
         <div className={`${card} p-4`}>
-          <h3 className="text-white font-semibold mb-3">Contas fixas do mês</h3>
+          <h3 className="text-white font-semibold mb-3 flex justify-between"><span>Contas fixas do mês</span><span className="text-xs font-normal text-gray-400">{r.fixos.filter((f) => f.pago).length}/{r.fixos.length} pagas</span></h3>
           {!r.fixos.length && <p className="text-gray-500 text-sm">Nenhuma conta fixa neste mês.</p>}
           <div className="divide-y divide-gray-700">
             {r.fixos.map(({ fixo: f, valor, parcela, pago }) => (
@@ -205,13 +218,29 @@ function Resumo({ mes, cats, fixos, lancs, onTab }: { mes: string; cats: Categor
                   <p className="text-gray-200 truncate">{f.descricao}{parcela && <span className="ml-2 text-xs text-orange-400">{parcela}</span>}</p>
                   <p className="text-gray-500 text-xs truncate">{f.grupo === 'casa' ? 'Casa' : 'Pessoal'}{f.pagamento ? ` · ${f.pagamento}` : ''}{f.periodicidade !== 'mensal' ? ` · ${PERIODOS[f.periodicidade].label.toLowerCase()} (${brl(f.valor)})` : ''}</p>
                 </div>
-                {pago && <span className="text-green-400 text-xs inline-flex items-center gap-1"><Check size={12} />pago</span>}
                 <span className="text-white whitespace-nowrap">{brl(valor)}</span>
+                <PagarBtn mes={mes} fixo={f} valor={valor} pago={pago} pagamento={pagamentos.find((p) => p.fixo_id === f.id && mesDe(p.mes) === mes)} run={run} reload={reload} />
               </div>
             ))}
           </div>
         </div>
       </div>
+
+      {!!faturas.length && (
+        <div className={`${card} p-4`}>
+          <h3 className="text-white font-semibold mb-3 flex items-center gap-2"><CreditCard size={16} className="text-orange-400" /> Faturas que vencem em {mesLabel(mes)}</h3>
+          <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-3">
+            {faturas.map(({ c, total, pago }) => (
+              <button key={c.id} onClick={() => onTab('cartoes')} className="text-left rounded-lg border border-gray-700 p-3 hover:bg-gray-700/40">
+                <p className="text-sm text-gray-200 flex items-center gap-2"><span className="w-2.5 h-2.5 rounded-full" style={{ background: c.cor }} />{c.nome}</p>
+                <p className="text-white font-bold text-lg">{brl(total)}</p>
+                <p className={`text-xs ${pago ? 'text-green-400' : 'text-gray-500'}`}>{pago ? `paga em ${dm(pago.pago_em)}` : c.vencimento ? `vence ${dm(vencimentoDe(mes, c))}` : ''}</p>
+              </button>
+            ))}
+          </div>
+          <p className="text-gray-500 text-xs mt-2">As compras no cartão já estão nos gastos acima (cada uma no mês da fatura).</p>
+        </div>
+      )}
 
       <div className={`${card} p-4`}>
         <h3 className="text-white font-semibold mb-1">Próximos 12 meses (previsto)</h3>
@@ -232,6 +261,42 @@ function Resumo({ mes, cats, fixos, lancs, onTab }: { mes: string; cats: Categor
 
 // ───────────────────────── LANÇAMENTOS ─────────────────────────
 interface CommonProps { run: (p: PromiseLike<{ error: unknown }>) => Promise<boolean>; reload: () => Promise<void> }
+
+// "Pago ✓ 02/12 · Itaú PF" (clique desfaz) ou "Marcar pago" (data de hoje e a forma da conta; dá pra trocar)
+function PagarBtn({ mes, fixo, cartao, valor, pago, pagamento, run, reload }: CommonProps & { mes: string; fixo?: Fixo; cartao?: Cartao; valor: number; pago: boolean; pagamento?: Pagamento }) {
+  const [open, setOpen] = useState(false);
+  const [f, setF] = useState({ data: hojeKey(), forma: fixo?.pagamento || '' });
+  if (pagamento) {
+    return (
+      <button title="Clique para desmarcar" onClick={async () => { if (window.confirm('Desmarcar como pago?') && await run(supabase.from('pf_pagamentos').delete().eq('id', pagamento.id))) reload(); }}
+        className="text-[11px] whitespace-nowrap rounded-md px-2 py-1 bg-green-500/15 text-green-400 inline-flex items-center gap-1">
+        <Check size={11} /> {dm(pagamento.pago_em)}{pagamento.forma ? ` · ${pagamento.forma}` : ''}
+      </button>
+    );
+  }
+  if (pago && fixo) return <span className="text-[11px] rounded-md px-2 py-1 bg-green-500/15 text-green-400 inline-flex items-center gap-1 whitespace-nowrap"><Check size={11} /> na fatura</span>;
+  return (
+    <>
+      <button onClick={() => setOpen(true)} className="text-[11px] whitespace-nowrap rounded-md px-2 py-1 border border-gray-600 text-gray-400 hover:text-white hover:border-orange-500">Marcar pago</button>
+      {open && (
+        <Modal title={`Pagar: ${fixo ? fixo.descricao : `fatura ${cartao?.nome}`}`} onClose={() => setOpen(false)}>
+          <div className="space-y-3">
+            <p className="text-sm text-gray-300">{brl(valor)} · {mesLabel(mes)}</p>
+            <div className="grid grid-cols-2 gap-3">
+              <label className="text-xs text-gray-400">Pago em<input type="date" className={inp} value={f.data} onChange={(e) => setF({ ...f, data: e.target.value })} /></label>
+              <label className="text-xs text-gray-400">Como pagou<input list="pf-formas" className={inp} value={f.forma} onChange={(e) => setF({ ...f, forma: e.target.value })} /></label>
+            </div>
+            <datalist id="pf-formas">{FORMAS.map((x) => <option key={x} value={x} />)}</datalist>
+            <button className={`${btn} w-full justify-center`} onClick={async () => {
+              const row = { fixo_id: fixo?.id || null, cartao_id: cartao?.id || null, mes: `${mes}-01`, pago_em: f.data, forma: f.forma.trim(), valor };
+              if (await run(supabase.from('pf_pagamentos').insert(row))) { setOpen(false); reload(); }
+            }}><Check size={15} /> Confirmar pagamento</button>
+          </div>
+        </Modal>
+      )}
+    </>
+  );
+}
 function CatSelect({ cats, value, onChange, fixos, fixoId, ignorar, compact }: {
   cats: Categoria[]; value: string | null; onChange: (v: { categoria_id: string | null; fixo_id: string | null; ignorar: boolean }) => void;
   fixos?: Fixo[]; fixoId?: string | null; ignorar?: boolean; compact?: boolean;
@@ -256,13 +321,14 @@ function CatSelect({ cats, value, onChange, fixos, fixoId, ignorar, compact }: {
   );
 }
 
-function Lancamentos({ mes, cats, catById, fixos, lancs, regras, run, reload }: CommonProps & { mes: string; cats: Categoria[]; catById: Map<string, Categoria>; fixos: Fixo[]; lancs: Lancamento[]; regras: Regra[] }) {
-  const [form, setForm] = useState({ data: hojeKey(), valor: '', descricao: '', categoria_id: null as string | null, fixo_id: null as string | null, ignorar: false, tocou: false });
+function Lancamentos({ mes, cats, catById, fixos, lancs, regras, cartoes, run, reload }: CommonProps & { mes: string; cats: Categoria[]; catById: Map<string, Categoria>; fixos: Fixo[]; lancs: Lancamento[]; regras: Regra[]; cartoes: Cartao[] }) {
+  const [form, setForm] = useState({ data: hojeKey(), valor: '', descricao: '', categoria_id: null as string | null, fixo_id: null as string | null, ignorar: false, tocou: false, cartao_id: '', parcelas: '1' });
+  const cartaoById = useMemo(() => new Map(cartoes.map((c) => [c.id, c])), [cartoes]);
   const [filtro, setFiltro] = useState<'todos' | 'sem'>('todos');
   const [salvando, setSalvando] = useState(false);
   const [lembrar, setLembrar] = useState(true);
   useErpDirty(!!form.valor || !!form.descricao);
-  const doMes = lancs.filter((l) => mesDe(l.data) === mes);
+  const doMes = lancs.filter((l) => competencia(l) === mes);
   const lista = filtro === 'sem' ? doMes.filter((l) => !l.categoria_id && !l.fixo_id && !l.ignorar) : doMes;
   const semCat = doMes.filter((l) => !l.categoria_id && !l.fixo_id && !l.ignorar).length;
   const total = round2(doMes.filter((l) => !l.fixo_id && !l.ignorar).reduce((s, l) => s + l.valor, 0));
@@ -276,9 +342,14 @@ function Lancamentos({ mes, cats, catById, fixos, lancs, regras, run, reload }: 
     const valor = parseValor(form.valor);
     if (!valor || valor <= 0) return;
     setSalvando(true);
-    const ok = await run(supabase.from('pf_lancamentos').insert({ data: form.data, valor, descricao: form.descricao.trim(), categoria_id: form.categoria_id, fixo_id: form.fixo_id, ignorar: form.ignorar, origem: 'manual' }));
+    const c = form.cartao_id ? cartaoById.get(form.cartao_id) || null : null;
+    const base = { data: form.data, descricao: form.descricao.trim(), categoria_id: form.categoria_id, fixo_id: form.fixo_id, ignorar: form.ignorar, origem: 'manual' };
+    const rows = c
+      ? parcelar(valor, Number(form.parcelas) || 1, form.data, c).map((p) => ({ ...base, valor: p.valor, parcela: p.parcela, cartao_id: c.id, cartao: c.nome, fatura: `${p.fatura}-01` }))
+      : [{ ...base, valor }];
+    const ok = await run(supabase.from('pf_lancamentos').insert(rows));
     setSalvando(false);
-    if (ok) { setForm({ data: form.data, valor: '', descricao: '', categoria_id: null, fixo_id: null, ignorar: false, tocou: false }); reload(); }
+    if (ok) { setForm({ data: form.data, valor: '', descricao: '', categoria_id: null, fixo_id: null, ignorar: false, tocou: false, cartao_id: form.cartao_id, parcelas: '1' }); reload(); }
   };
   const mudarCat = async (l: Lancamento, v: { categoria_id: string | null; fixo_id: string | null; ignorar: boolean }) => {
     if (!(await run(supabase.from('pf_lancamentos').update(v).eq('id', l.id)))) return;
@@ -295,17 +366,26 @@ function Lancamentos({ mes, cats, catById, fixos, lancs, regras, run, reload }: 
     <div className="space-y-5">
       <div className={`${card} p-4`}>
         <h3 className="text-white font-semibold mb-3 flex items-center gap-2"><Plus size={16} className="text-orange-400" /> Lançar gasto</h3>
-        <div className="grid grid-cols-2 md:grid-cols-[140px_120px_1fr_240px_auto] gap-3 items-end">
+        <div className="grid grid-cols-2 md:grid-cols-[130px_110px_1fr_200px_150px_70px_auto] gap-3 items-end">
           <label className="text-xs text-gray-400">Data<input type="date" className={inp} value={form.data} onChange={(e) => setForm({ ...form, data: e.target.value })} /></label>
           <label className="text-xs text-gray-400">Valor (R$)<input inputMode="decimal" className={inp} placeholder="0,00" value={form.valor} onChange={(e) => setForm({ ...form, valor: e.target.value })} onKeyDown={(e) => e.key === 'Enter' && add()} /></label>
           <label className="text-xs text-gray-400 col-span-2 md:col-span-1">Descrição<input className={inp} placeholder="ex.: farmácia, iFood pizza…" value={form.descricao} onChange={(e) => setDesc(e.target.value)} onKeyDown={(e) => e.key === 'Enter' && add()} /></label>
           <label className="text-xs text-gray-400 col-span-2 md:col-span-1">Categoria
             <CatSelect cats={cats} fixos={fixos} value={form.categoria_id} fixoId={form.fixo_id} ignorar={form.ignorar} onChange={(v) => setForm({ ...form, ...v, tocou: true })} />
           </label>
+          <label className="text-xs text-gray-400">Pagou com
+            <select className={inp} value={form.cartao_id} onChange={(e) => setForm({ ...form, cartao_id: e.target.value, parcelas: e.target.value ? form.parcelas : '1' })}>
+              <option value="">Pix / débito / dinheiro</option>
+              {cartoes.filter((c) => c.ativo).map((c) => <option key={c.id} value={c.id}>💳 {c.nome}</option>)}
+            </select>
+          </label>
+          <label className="text-xs text-gray-400">Parcelas<input type="number" min={1} max={48} className={inp} disabled={!form.cartao_id} value={form.parcelas} onChange={(e) => setForm({ ...form, parcelas: e.target.value })} /></label>
           <button className={btn} disabled={salvando || !parseValor(form.valor)} onClick={add}>{salvando ? <Loader2 size={15} className="animate-spin" /> : <Plus size={15} />} Lançar</button>
         </div>
         <p className="text-gray-500 text-xs mt-3 flex items-center gap-1.5"><MessageCircle size={13} className="text-green-400" />
-          Pelo WhatsApp: mande <b className="text-gray-300">pra você mesmo</b> “<b className="text-gray-300">gasto 45 farmácia</b>”, “<b className="text-gray-300">gastei 32,90 no ifood ontem</b>” (com a extensão aberta).</p>
+          Pelo WhatsApp (pra você mesmo ou do seu número pessoal pro da loja): “<b className="text-gray-300">gasto 45 farmácia c6</b>”, “<b className="text-gray-300">gasto 1200 tv 10x nubank</b>”, “<b className="text-gray-300">gastei 32,90 no ifood ontem</b>”.</p>
+        {form.cartao_id && parseValor(form.valor) && (() => { const c = cartaoById.get(form.cartao_id)!; const p = parcelar(parseValor(form.valor)!, Number(form.parcelas) || 1, form.data, c);
+          return <p className="text-xs text-blue-300 mt-2">💳 {c.nome}: {p.length > 1 ? `${p.length}x de ${brl(p[p.length - 1].valor)} · ` : ''}1ª na fatura de {mesLabel(p[0].fatura)}{c.vencimento ? ` (vence ${dm(vencimentoDe(p[0].fatura, c))})` : ''}</p>; })()}
       </div>
 
       <div className={`${card} p-4`}>
@@ -330,7 +410,8 @@ function Lancamentos({ mes, cats, catById, fixos, lancs, regras, run, reload }: 
                 <div className="min-w-0">
                   <p className="text-gray-200 truncate" title={l.descricao}>{l.descricao || <span className="text-gray-500">{c ? c.nome : '(sem descrição)'}</span>}</p>
                   <p className="text-[11px] flex items-center gap-2 mt-0.5">
-                    <span className={`inline-flex items-center gap-1 px-1.5 py-0.5 rounded ${o.cls}`}>{o.icon}{o.label}{l.cartao ? ` · ${l.cartao}` : ''}</span>
+                    <span className={`inline-flex items-center gap-1 px-1.5 py-0.5 rounded ${o.cls}`}>{o.icon}{o.label}</span>
+                    {(l.cartao_id || l.cartao) && <span className="text-blue-300">💳 {(l.cartao_id && cartaoById.get(l.cartao_id)?.nome) || l.cartao}{l.fatura && mesDe(l.fatura) !== mesDe(l.data) ? ` · compra ${dm(l.data)}` : ''}</span>}
                     {l.parcela && <span className="text-orange-400">{l.parcela}</span>}
                   </p>
                 </div>
@@ -348,12 +429,131 @@ function Lancamentos({ mes, cats, catById, fixos, lancs, regras, run, reload }: 
   );
 }
 
+// ───────────────────────── CARTÕES ─────────────────────────
+type CartaoForm = { id?: string; nome: string; apelidos: string; final: string; fechamento: string; vencimento: string; limite: string; cor: string; ativo: boolean };
+const CORES_CARTAO = ['#f97316', '#8b5cf6', '#111827', '#2563eb', '#16a34a', '#dc2626', '#facc15', '#ec4899'];
+function Cartoes({ mes, setMes, cats, fixos, lancs, cartoes, pagamentos, run, reload, onImport }: CommonProps & {
+  mes: string; setMes: (m: string) => void; cats: Categoria[]; fixos: Fixo[]; lancs: Lancamento[]; cartoes: Cartao[]; pagamentos: Pagamento[]; onImport: () => void;
+}) {
+  const ativos = cartoes.filter((c) => c.ativo);
+  const [selId, setSelId] = useState<string | null>(null);
+  const sel = cartoes.find((c) => c.id === selId) || ativos[0] || null;
+  const [edit, setEdit] = useState<CartaoForm | null>(null);
+  useErpDirty(!!edit);
+  const totalFatura = (cid: string, m: string) => round2(lancs.filter((l) => l.cartao_id === cid && l.fatura && mesDe(l.fatura) === m).reduce((s, l) => s + l.valor, 0));
+  const hoje = hojeKey();
+  const save = async () => {
+    if (!edit || !edit.nome.trim()) return;
+    const n = (v: string, max: number) => (v ? Math.min(max, Math.max(1, Number(v))) : null);
+    const row = { nome: edit.nome.trim(), apelidos: edit.apelidos.trim(), final: edit.final.trim().slice(-4), fechamento: n(edit.fechamento, 31), vencimento: n(edit.vencimento, 31), limite: edit.limite ? parseValor(edit.limite) : null, cor: edit.cor, ativo: edit.ativo };
+    if (await run(edit.id ? supabase.from('pf_cartoes').update(row).eq('id', edit.id) : supabase.from('pf_cartoes').insert(row))) { setEdit(null); reload(); }
+  };
+  const itens = sel ? lancs.filter((l) => l.cartao_id === sel.id && l.fatura && mesDe(l.fatura) === mes).sort((a, b) => a.data.localeCompare(b.data)) : [];
+  const total = sel ? totalFatura(sel.id, mes) : 0;
+  const pago = sel ? pagamentos.find((p) => p.cartao_id === sel.id && mesDe(p.mes) === mes) : undefined;
+  const fecha = sel && sel.fechamento ? fechamentoDe(mes, sel) : null;
+  const vence = sel && sel.vencimento ? vencimentoDe(mes, sel) : null;
+  const status = pago ? 'paga' : fecha && hoje < fecha ? 'aberta' : 'fechada';
+  const proximas = sel ? Array.from({ length: 6 }, (_, i) => somaMes(faturaDe(hoje, sel), i)).map((m) => ({ m, v: totalFatura(sel.id, m) })) : [];
+  const mudarCat = async (l: Lancamento, v: { categoria_id: string | null; fixo_id: string | null; ignorar: boolean }) => { if (await run(supabase.from('pf_lancamentos').update(v).eq('id', l.id))) reload(); };
+  return (
+    <div className="space-y-5">
+      <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-3">
+        {ativos.map((c) => (
+          <button key={c.id} onClick={() => setSelId(c.id)} className={`text-left rounded-xl p-4 border-2 transition-colors relative overflow-hidden ${sel?.id === c.id ? 'border-orange-500' : 'border-gray-700 hover:border-gray-500'} bg-gray-800`}>
+            <span className="absolute inset-y-0 left-0 w-1.5" style={{ background: c.cor }} />
+            <p className="text-white font-semibold flex items-center gap-2"><CreditCard size={15} style={{ color: c.cor }} />{c.nome}{c.final && <span className="text-gray-500 text-xs font-normal">•••• {c.final}</span>}</p>
+            <p className="text-gray-500 text-xs mt-0.5">{c.fechamento ? `fecha dia ${c.fechamento}` : 'sem fechamento'}{c.vencimento ? ` · vence dia ${c.vencimento}` : ''}</p>
+            <p className="text-white text-xl font-bold mt-2">{brl(totalFatura(c.id, mes))}</p>
+            <p className="text-gray-400 text-xs capitalize">fatura de {mesCurto(mes)}</p>
+          </button>
+        ))}
+        <button onClick={() => setEdit({ nome: '', apelidos: '', final: '', fechamento: '', vencimento: '', limite: '', cor: CORES_CARTAO[ativos.length % CORES_CARTAO.length], ativo: true })}
+          className="rounded-xl p-4 border-2 border-dashed border-gray-700 text-gray-400 hover:text-white hover:border-orange-500 flex flex-col items-center justify-center gap-1 min-h-[120px]">
+          <Plus size={20} /> <span className="text-sm">Novo cartão</span>
+        </button>
+      </div>
+
+      {!sel && <p className="text-gray-500 text-sm">Cadastre seus cartões com o dia que a fatura fecha e o dia que vence: cada compra cai sozinha na fatura certa.</p>}
+      {sel && (
+        <div className={`${card} p-4`}>
+          <div className="flex flex-wrap items-start justify-between gap-3 mb-4">
+            <div>
+              <h3 className="text-white font-semibold text-lg flex items-center gap-2">
+                <button onClick={() => setMes(somaMes(mes, -1))} className="p-1 rounded hover:bg-gray-700 text-gray-400"><ChevronLeft size={16} /></button>
+                <span className="capitalize">{sel.nome} · fatura de {mesLabel(mes)}</span>
+                <button onClick={() => setMes(somaMes(mes, 1))} className="p-1 rounded hover:bg-gray-700 text-gray-400"><ChevronRight size={16} /></button>
+              </h3>
+              <p className="text-gray-400 text-xs mt-1">
+                {fecha && <>fecha {dm(fecha)} · </>}{vence && <>vence {dm(vence)} · </>}
+                <span className={status === 'paga' ? 'text-green-400' : status === 'aberta' ? 'text-blue-300' : 'text-yellow-400'}>{status === 'paga' ? 'paga' : status === 'aberta' ? 'aberta (ainda entra compra)' : 'fechada'}</span>
+              </p>
+            </div>
+            <div className="flex items-center gap-3">
+              <div className="text-right"><p className="text-gray-400 text-xs">Total</p><p className="text-white text-2xl font-bold">{brl(total)}</p>
+                {sel.limite ? <p className="text-gray-500 text-xs">limite {brl(sel.limite)}</p> : null}</div>
+              {total > 0 && <PagarBtn mes={mes} cartao={sel} valor={total} pago={false} pagamento={pago} run={run} reload={reload} />}
+            </div>
+          </div>
+          <div className="flex flex-wrap gap-2 mb-4">
+            <button className={btn2} onClick={onImport}><Upload size={14} /> Importar CSV da fatura</button>
+            <button className={btn2} onClick={() => setEdit({ id: sel.id, nome: sel.nome, apelidos: sel.apelidos, final: sel.final, fechamento: sel.fechamento ? String(sel.fechamento) : '', vencimento: sel.vencimento ? String(sel.vencimento) : '', limite: sel.limite != null ? String(sel.limite).replace('.', ',') : '', cor: sel.cor, ativo: sel.ativo })}><Pencil size={14} /> Editar cartão</button>
+          </div>
+          {!itens.length && <p className="text-gray-500 text-sm py-4">Nenhuma compra nesta fatura.</p>}
+          <div className="divide-y divide-gray-700">
+            {itens.map((l) => (
+              <div key={l.id} className="grid grid-cols-[56px_1fr_auto] md:grid-cols-[60px_1fr_230px_100px] gap-3 items-center py-2 text-sm">
+                <span className="text-gray-400 text-xs">{dm(l.data)}</span>
+                <div className="min-w-0"><p className="text-gray-200 truncate" title={l.descricao}>{l.descricao || '(sem descrição)'}</p>
+                  <p className="text-[11px] text-gray-500">{l.parcela && <span className="text-orange-400 mr-2">{l.parcela}</span>}{ORIGEM[l.origem].label}</p></div>
+                <div className="col-span-3 md:col-span-1 order-last md:order-none"><CatSelect compact cats={cats} fixos={fixos} value={l.categoria_id} fixoId={l.fixo_id} ignorar={l.ignorar} onChange={(v) => mudarCat(l, v)} /></div>
+                <span className="text-white text-right whitespace-nowrap">{brl(l.valor)}</span>
+              </div>
+            ))}
+          </div>
+          <div className="mt-5 pt-4 border-t border-gray-700">
+            <p className="text-gray-400 text-xs mb-2">Próximas faturas (com as parcelas já lançadas)</p>
+            <div className="flex flex-wrap gap-2">
+              {proximas.map((p) => (
+                <button key={p.m} onClick={() => setMes(p.m)} className={`rounded-lg px-3 py-2 text-left border ${p.m === mes ? 'border-orange-500 bg-orange-500/10' : 'border-gray-700 hover:bg-gray-700/40'}`}>
+                  <p className="text-[11px] text-gray-400 capitalize">{mesCurto(p.m)}</p><p className="text-sm text-white font-semibold">{brl(p.v)}</p>
+                </button>
+              ))}
+            </div>
+          </div>
+        </div>
+      )}
+
+      {edit && (
+        <Modal title={edit.id ? 'Editar cartão' : 'Novo cartão'} onClose={() => setEdit(null)}>
+          <div className="space-y-3">
+            <div className="grid grid-cols-2 gap-3">
+              <label className="text-xs text-gray-400 col-span-2">Nome<input autoFocus className={inp} value={edit.nome} onChange={(e) => setEdit({ ...edit, nome: e.target.value })} placeholder="Cartão C6, Nubank PJ…" /></label>
+              <label className="text-xs text-gray-400 col-span-2">Palavras no WhatsApp (separe por vírgula)<input className={inp} value={edit.apelidos} onChange={(e) => setEdit({ ...edit, apelidos: e.target.value })} placeholder="c6, c 6" /></label>
+              <label className="text-xs text-gray-400">Fecha no dia<input type="number" min={1} max={31} className={inp} value={edit.fechamento} onChange={(e) => setEdit({ ...edit, fechamento: e.target.value })} /></label>
+              <label className="text-xs text-gray-400">Vence no dia<input type="number" min={1} max={31} className={inp} value={edit.vencimento} onChange={(e) => setEdit({ ...edit, vencimento: e.target.value })} /></label>
+              <label className="text-xs text-gray-400">Final (4 dígitos)<input className={inp} maxLength={4} value={edit.final} onChange={(e) => setEdit({ ...edit, final: e.target.value.replace(/\D/g, '') })} /></label>
+              <label className="text-xs text-gray-400">Limite (opcional)<input inputMode="decimal" className={inp} value={edit.limite} onChange={(e) => setEdit({ ...edit, limite: e.target.value })} /></label>
+            </div>
+            <div className="flex gap-2">{CORES_CARTAO.map((c) => <button key={c} onClick={() => setEdit({ ...edit, cor: c })} className={`w-7 h-7 rounded-full border-2 ${edit.cor === c ? 'border-white' : 'border-transparent'}`} style={{ background: c }} aria-label={c} />)}</div>
+            {edit.fechamento && <p className="text-xs text-gray-400">Compra até o dia {Number(edit.fechamento) - 1 || 31} entra na fatura que fecha no dia {edit.fechamento}; do dia {edit.fechamento} em diante, na seguinte.</p>}
+            {edit.id && <label className="flex items-center gap-2 text-sm text-gray-300"><input type="checkbox" checked={edit.ativo} onChange={(e) => setEdit({ ...edit, ativo: e.target.checked })} /> Ativo</label>}
+            <div className="flex gap-3 pt-2">
+              <button className={`${btn} flex-1 justify-center`} onClick={save} disabled={!edit.nome.trim()}>Salvar</button>
+              <button className={`${btn2} flex-1 justify-center`} onClick={() => setEdit(null)}>Cancelar</button>
+            </div>
+          </div>
+        </Modal>
+      )}
+    </div>
+  );
+}
+
 // ───────────────────────── CONTAS FIXAS ─────────────────────────
 type FixoForm = Omit<Fixo, 'id' | 'valor' | 'parcelas' | 'dia' | 'inicio'> & { id?: string; valor: string; parcelas: string; dia: string; inicio: string };
 const novoFixo = (): FixoForm => ({ descricao: '', categoria_id: null, grupo: 'casa', valor: '', periodicidade: 'mensal', dia: '', pagamento: '', inicio: '', parcelas: '', ativo: true, obs: '' });
-function Fixos({ cats, catById, fixos, run, reload }: CommonProps & { cats: Categoria[]; catById: Map<string, Categoria>; fixos: Fixo[] }) {
+function Fixos({ mes, cats, catById, fixos, pagamentos, run, reload }: CommonProps & { mes: string; cats: Categoria[]; catById: Map<string, Categoria>; fixos: Fixo[]; pagamentos: Pagamento[] }) {
   const [edit, setEdit] = useState<FixoForm | null>(null);
-  const mes = mesDe(hojeKey());
   useErpDirty(!!edit);
   const save = async () => {
     if (!edit) return;
@@ -372,23 +572,25 @@ function Fixos({ cats, catById, fixos, run, reload }: CommonProps & { cats: Cate
   return (
     <div className="space-y-5">
       <div className="flex justify-between items-center">
-        <p className="text-gray-400 text-sm">Valor por mês: as anuais e bimestrais são divididas pelos meses. As parceladas saem sozinhas quando acabam.</p>
+        <p className="text-gray-400 text-sm">Marque o que já pagou em {mesLabel(mes)}. Anuais e bimestrais aparecem divididas por mês; as parceladas saem sozinhas quando acabam.</p>
         <button className={btn} onClick={() => setEdit(novoFixo())}><Plus size={15} /> Nova conta fixa</button>
       </div>
       {grupos.map((g) => {
         const list = fixos.filter((f) => f.grupo === g).sort((a, b) => valorMensal(b) - valorMensal(a));
-        const totalMes = round2(list.filter((f) => f.ativo && (!f.inicio || f.inicio.slice(0, 7) <= mes) && (!fimDoFixo(f) || fimDoFixo(f)! >= mes)).reduce((s, f) => s + valorMensal(f), 0));
+        const doMes = list.filter((f) => fixoNoMes(f, mes));
+        const totalMes = round2(doMes.reduce((s, f) => s + valorMensal(f), 0));
+        const pagoMes = round2(doMes.filter((f) => pagamentos.some((p) => p.fixo_id === f.id && mesDe(p.mes) === mes)).reduce((s, f) => s + valorMensal(f), 0));
         return (
           <div key={g} className={`${card} p-4`}>
             <div className="flex justify-between items-center mb-3">
               <h3 className="text-white font-semibold flex items-center gap-2">{g === 'casa' ? <HomeIcon size={16} className="text-orange-400" /> : <User size={16} className="text-orange-400" />}{g === 'casa' ? 'Casa' : 'Pessoal'}</h3>
-              <span className="text-gray-300 text-sm">Este mês: <b className="text-white">{brl(totalMes)}</b></span>
+              <span className="text-gray-300 text-sm">{mesLabel(mes)}: <b className="text-white">{brl(totalMes)}</b> · <span className="text-green-400">pago {brl(pagoMes)}</span>{totalMes - pagoMes > 0.009 && <span className="text-yellow-400"> · falta {brl(round2(totalMes - pagoMes))}</span>}</span>
             </div>
             {!list.length && <p className="text-gray-500 text-sm">Nenhuma conta.</p>}
             <div className="divide-y divide-gray-700">
               {list.map((f) => {
                 const fim = fimDoFixo(f); const c = f.categoria_id ? catById.get(f.categoria_id) : null;
-                const futuro = f.inicio && f.inicio.slice(0, 7) > mes; const acabou = fim && fim < mes;
+                const futuro = f.inicio && f.inicio.slice(0, 7) > mes; const acabou = fim && fim < mes; const noMes = fixoNoMes(f, mes);
                 return (
                   <div key={f.id} className={`flex items-center gap-3 py-2.5 text-sm ${!f.ativo || acabou ? 'opacity-50' : ''}`}>
                     <div className="flex-1 min-w-0">
@@ -403,6 +605,7 @@ function Fixos({ cats, catById, fixos, run, reload }: CommonProps & { cats: Cate
                       <p className="text-white whitespace-nowrap">{brl(valorMensal(f))}<span className="text-gray-500 text-xs">/mês</span></p>
                       {f.periodicidade !== 'mensal' && <p className="text-gray-500 text-xs">{brl(f.valor)} {PERIODOS[f.periodicidade].label.toLowerCase()}</p>}
                     </div>
+                    <div className="w-[130px] flex justify-end">{noMes && <PagarBtn mes={mes} fixo={f} valor={valorMensal(f)} pago={false} pagamento={pagamentos.find((p) => p.fixo_id === f.id && mesDe(p.mes) === mes)} run={run} reload={reload} />}</div>
                     <button onClick={() => setEdit({ ...f, valor: String(f.valor).replace('.', ','), parcelas: f.parcelas ? String(f.parcelas) : '', dia: f.dia ? String(f.dia) : '', inicio: f.inicio ? f.inicio.slice(0, 7) : '' })} className="text-gray-400 hover:text-white" aria-label="Editar"><Pencil size={15} /></button>
                     <button onClick={() => del(f.id)} className="text-gray-500 hover:text-red-400" aria-label="Excluir"><Trash2 size={15} /></button>
                   </div>
@@ -465,8 +668,14 @@ function Modal({ title, onClose, children }: { title: string; onClose: () => voi
 
 // ───────────────────────── FATURA ─────────────────────────
 interface Linha extends LinhaFatura { categoria_id: string | null; fixo_id: string | null; ignorar: boolean; incluir: boolean; jaTem: boolean; mudou: boolean }
-function Fatura({ cats, fixos, lancs, regras, run, reload, onDone }: CommonProps & { cats: Categoria[]; fixos: Fixo[]; lancs: Lancamento[]; regras: Regra[]; onDone: () => void }) {
-  const [cartao, setCartao] = useState(CARTOES[0]);
+function Fatura({ cats, fixos, lancs, regras, cartoes, run, reload, onDone }: CommonProps & { cats: Categoria[]; fixos: Fixo[]; lancs: Lancamento[]; regras: Regra[]; cartoes: Cartao[]; onDone: () => void }) {
+  const ativos = cartoes.filter((c) => c.ativo);
+  const [cartaoId, setCartaoId] = useState<string>(() => ativos[0]?.id || '');
+  const [cartaoTxt, setCartaoTxt] = useState(CARTOES[0]);
+  const cSel = ativos.find((c) => c.id === cartaoId) || null;
+  const cartao = cSel ? cSel.nome : cartaoTxt;
+  // fatura: a última que já fechou (o CSV que o banco deixa baixar)
+  const [faturaMes, setFaturaMes] = useState(() => somaMes(faturaDe(hojeKey(), ativos[0] || null), ativos[0]?.fechamento ? -1 : 0));
   const [texto, setTexto] = useState('');
   const [linhas, setLinhas] = useState<Linha[] | null>(null);
   const [ignoradas, setIgnoradas] = useState(0);
@@ -493,7 +702,7 @@ function Fatura({ cats, fixos, lancs, regras, run, reload, onDone }: CommonProps
   const importar = async () => {
     if (!sel.length) return;
     setSalvando(true);
-    const rows = sel.map((l) => ({ data: l.data, valor: l.valor, descricao: l.descricao, categoria_id: l.categoria_id, fixo_id: l.fixo_id, ignorar: l.ignorar, origem: 'cartao', cartao, parcela: l.parcela, chave: l.chave }));
+    const rows = sel.map((l) => ({ data: l.data, valor: l.valor, descricao: l.descricao, categoria_id: l.categoria_id, fixo_id: l.fixo_id, ignorar: l.ignorar, origem: 'cartao', cartao, parcela: l.parcela, chave: l.chave, cartao_id: cSel ? cSel.id : null, fatura: cSel ? `${faturaMes}-01` : null }));
     const ok = await run(supabase.from('pf_lancamentos').upsert(rows, { onConflict: 'chave', ignoreDuplicates: true }));
     if (ok) {
       // o que você escolheu na mão vira regra
@@ -512,8 +721,21 @@ function Fatura({ cats, fixos, lancs, regras, run, reload, onDone }: CommonProps
       {msg && <div className="rounded-lg border border-green-500/40 bg-green-500/10 p-3 text-green-300 text-sm">{msg}</div>}
       <div className={`${card} p-4 space-y-3`}>
         <div className="flex flex-wrap gap-3 items-end">
-          <label className="text-xs text-gray-400 w-48">Cartão / conta<input list="pf-cartoes" className={inp} value={cartao} onChange={(e) => setCartao(e.target.value)} /></label>
-          <datalist id="pf-cartoes">{CARTOES.map((c) => <option key={c} value={c} />)}</datalist>
+          {ativos.length ? (
+            <>
+              <label className="text-xs text-gray-400 w-48">Cartão
+                <select className={inp} value={cartaoId} onChange={(e) => { setCartaoId(e.target.value); const c = ativos.find((x) => x.id === e.target.value); setFaturaMes(somaMes(faturaDe(hojeKey(), c || null), c?.fechamento ? -1 : 0)); }}>
+                  {ativos.map((c) => <option key={c.id} value={c.id}>{c.nome}</option>)}
+                </select>
+              </label>
+              <label className="text-xs text-gray-400 w-44">Fatura que vence em<input type="month" className={inp} value={faturaMes} onChange={(e) => e.target.value && setFaturaMes(e.target.value)} /></label>
+            </>
+          ) : (
+            <>
+              <label className="text-xs text-gray-400 w-48">Cartão / conta<input list="pf-cartoes" className={inp} value={cartaoTxt} onChange={(e) => setCartaoTxt(e.target.value)} /></label>
+              <datalist id="pf-cartoes">{CARTOES.map((c) => <option key={c} value={c} />)}</datalist>
+            </>
+          )}
           <label className={`${btn2} cursor-pointer`}><Upload size={15} /> Abrir CSV da fatura<input type="file" accept=".csv,.txt,text/csv,text/plain" className="hidden" onChange={(e) => abrirArquivo(e.target.files?.[0])} /></label>
         </div>
         <textarea className={`${inp} font-mono h-36`} value={texto} onChange={(e) => setTexto(e.target.value)}
@@ -552,7 +774,14 @@ function Fatura({ cats, fixos, lancs, regras, run, reload, onDone }: CommonProps
 }
 
 // ───────────────────────── CATEGORIAS ─────────────────────────
-function Categorias({ cats, catById, fixos, regras, run, reload }: CommonProps & { cats: Categoria[]; catById: Map<string, Categoria>; fixos: Fixo[]; regras: Regra[] }) {
+function Categorias({ cats, catById, fixos, regras, config, run, reload }: CommonProps & { cats: Categoria[]; catById: Map<string, Categoria>; fixos: Fixo[]; regras: Regra[]; config: Record<string, string> }) {
+  const [numeros, setNumeros] = useState<string | null>(null);
+  const numerosAtual = config.whatsapp_numeros || '';
+  const salvarNumeros = async () => {
+    if (numeros == null) return;
+    const lista = numeros.split(/[,;\n]/).map((x) => x.replace(/\D/g, '')).filter((x) => x.length >= 10).map((x) => (x.length <= 11 ? `55${x}` : x));
+    if (await run(supabase.from('pf_config').upsert({ chave: 'whatsapp_numeros', valor: [...new Set(lista)].join(','), updated_at: new Date().toISOString() }))) { setNumeros(null); reload(); }
+  };
   const [orc, setOrc] = useState<Record<string, string>>({});
   const [nova, setNova] = useState({ nome: '', grupo: 'pessoal' as Grupo, emoji: '📦' });
   const [regra, setRegra] = useState({ padrao: '', categoria_id: null as string | null, fixo_id: null as string | null, ignorar: false });
@@ -600,6 +829,16 @@ function Categorias({ cats, catById, fixos, regras, run, reload }: CommonProps &
           <select className={`${inp} !w-28`} value={nova.grupo} onChange={(e) => setNova({ ...nova, grupo: e.target.value as Grupo })}><option value="casa">Casa</option><option value="pessoal">Pessoal</option></select>
           <button className={btn} onClick={addCat} disabled={!nova.nome.trim()}><Plus size={15} /></button>
         </div>
+      </div>
+
+      <div className={`${card} p-4 lg:col-span-2`}>
+        <h3 className="text-white font-semibold mb-1 flex items-center gap-2"><MessageCircle size={16} className="text-green-400" /> Lançar pelo WhatsApp</h3>
+        <p className="text-gray-500 text-xs mb-3">Na conversa com você mesmo no WhatsApp da loja já funciona. Pra mandar <b className="text-gray-300">do seu celular pessoal pro número da loja</b>, coloque seu número aqui (só esses números podem lançar; o resto é ignorado).</p>
+        <div className="flex gap-2">
+          <input className={inp} placeholder="21 99999-9999 (separe vários por vírgula)" value={numeros ?? numerosAtual.split(',').filter(Boolean).join(', ')} onChange={(e) => setNumeros(e.target.value)} />
+          <button className={btn} onClick={salvarNumeros} disabled={numeros == null}>Salvar</button>
+        </div>
+        <p className="text-gray-500 text-xs mt-2">Exemplos: “gasto 45 farmácia c6” · “gasto 1200 tv 10x nubank” · “gastei 32,90 no ifood ontem”. A resposta volta na mesma conversa.</p>
       </div>
 
       <div className={`${card} p-4`}>

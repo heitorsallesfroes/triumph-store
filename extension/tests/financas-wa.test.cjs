@@ -27,10 +27,19 @@ const assert = require('assert');
     for (const m of MSGS) if (W.parseMensagemGasto(m, '2026-12-14')) assert.ok(re.test(m), m);
     assert.ok(!re.test('gastos da casa 200'));
   });
+  t('cartão e parcelas iguais ao ERP', () => {
+    const cartoes = [{ id: 'nu', nome: 'Nubank PJ', apelidos: 'nubank, nu', ativo: true }, { id: 'c6', nome: 'Cartão C6', apelidos: 'c6, c 6', ativo: true }];
+    for (const d of ['tv no nubank', 'farmácia c6', 'mercado no cartão c 6', 'numero da sorte', 'Cartão C6 uber']) assert.deepStrictEqual(plain(W.acharCartao(d, cartoes)), plain(T.acharCartao(d, cartoes)), d);
+    for (const [d, c] of [['2026-12-02', { fechamento: 3, vencimento: 10 }], ['2026-12-03', { fechamento: 3, vencimento: 10 }], ['2026-12-20', { fechamento: 25, vencimento: 5 }], ['2026-12-26', null]]) assert.strictEqual(W.faturaDe(d, c), T.faturaDe(d, c));
+    assert.deepStrictEqual(plain(W.parcelar(1000, 3, '2026-12-14', { fechamento: 3, vencimento: 10 })), plain(T.parcelar(1000, 3, '2026-12-14', { fechamento: 3, vencimento: 10 })));
+    for (const m of ['gasto 1200 tv 10x no nubank', 'gasto 300 sofá em 3x', 'gasto 45 farmácia c6']) assert.deepStrictEqual(plain(W.parseMensagemGasto(m, '2026-12-14')), plain(T.parseMensagemGasto(m, '2026-12-14')), m);
+  });
   t('resposta', () => {
     const r = W.respostaLancado({ valor: 45, descricao: 'farmácia', data: '2026-12-14', categoria: 'Saúde e farmácia', emoji: '💊', orcamento: 100, gastoMes: 120, fixo: null, ignorar: false });
     assert.ok(/R\$\s45,00/.test(r) && r.includes('14/12') && r.includes('dezembro') && r.includes('passou do orçamento'), r);
     assert.ok(W.respostaLancado({ valor: 10, descricao: '', data: '2026-12-14', categoria: null }).includes('Sem categoria'));
+    const c = W.respostaLancado({ valor: 1200, descricao: 'tv', data: '2026-12-14', categoria: null, cartao: 'Nubank PJ', parcelas: 10, valorParcela: 120, fatura: '2027-01', vence: '2027-01-05' });
+    assert.ok(/Nubank PJ · 10x de R\$\s120,00 · 1ª na fatura de janeiro \(vence 05\/01\)/.test(c), c);
   });
   console.log(fail ? `${fail} falharam` : `${n} ok`);
   process.exit(fail ? 1 : 0);

@@ -16,7 +16,10 @@ export interface Fixo {
 export interface Lancamento {
   id: string; data: string; valor: number; descricao: string; categoria_id: string | null; fixo_id: string | null; ignorar: boolean;
   origem: 'manual' | 'whatsapp' | 'cartao'; cartao: string; parcela: string; chave: string | null;
+  cartao_id?: string | null; fatura?: string | null;   // fatura = mês da fatura (AAAA-MM-01)
 }
+export interface Cartao { id: string; nome: string; apelidos: string; final: string; fechamento: number | null; vencimento: number | null; limite: number | null; cor: string; ordem: number; ativo: boolean }
+export interface Pagamento { id: string; fixo_id: string | null; cartao_id: string | null; mes: string; pago_em: string; forma: string; valor: number | null }
 export interface Regra { id: string; padrao: string; categoria_id: string | null; fixo_id: string | null; ignorar: boolean }
 
 export const PERIODOS: Record<Periodicidade, { meses: number; label: string }> = {
@@ -82,6 +85,55 @@ export function parcelaNoMes(f: Fixo, mes: string): string | null {
   return n >= 1 && n <= f.parcelas ? `${n}/${f.parcelas}` : null;
 }
 
+// ── cartão: em qual fatura a compra cai ──
+// Compra no dia do fechamento ou depois vai para a fatura seguinte. A fatura tem o nome do MÊS EM QUE VENCE.
+export function faturaDe(data: string, c: Pick<Cartao, 'fechamento' | 'vencimento'> | null | undefined): string {
+  const mes = mesDe(data);
+  if (!c || !c.fechamento) return mes;
+  const fecha = Number(data.slice(8, 10)) >= c.fechamento ? somaMes(mes, 1) : mes;   // mês em que essa fatura fecha
+  return c.vencimento && c.vencimento <= c.fechamento ? somaMes(fecha, 1) : fecha;   // vence no mesmo mês ou no seguinte
+}
+const ultimoDia = (mes: string) => new Date(Number(mes.slice(0, 4)), Number(mes.slice(5, 7)), 0).getDate();
+export const vencimentoDe = (mes: string, c: Pick<Cartao, 'vencimento'>) => `${mes}-${pad2(Math.min(c.vencimento || 1, ultimoDia(mes)))}`;
+export function fechamentoDe(mes: string, c: Pick<Cartao, 'fechamento' | 'vencimento'>): string {
+  const m = c.vencimento && c.fechamento && c.vencimento <= c.fechamento ? somaMes(mes, -1) : mes;
+  return `${m}-${pad2(Math.min(c.fechamento || 1, ultimoDia(m)))}`;
+}
+// mês em que o gasto conta no custo de vida: no cartão, o mês da fatura; senão, o mês da data
+export const competencia = (l: Pick<Lancamento, 'data' | 'fatura'>) => (l.fatura ? mesDe(l.fatura) : mesDe(l.data));
+// compra parcelada no cartão → uma linha por parcela, cada uma na sua fatura (a 1ª leva os centavos que sobram)
+export function parcelar(total: number, n: number, data: string, c: Pick<Cartao, 'fechamento' | 'vencimento'> | null): { valor: number; parcela: string; fatura: string }[] {
+  const qtd = Math.max(1, Math.min(48, Math.floor(n) || 1));
+  const base = Math.floor((total / qtd) * 100) / 100;
+  const primeira = round2(total - base * (qtd - 1));
+  const f0 = faturaDe(data, c);
+  return Array.from({ length: qtd }, (_, i) => ({ valor: i === 0 ? primeira : base, parcela: qtd > 1 ? `${i + 1}/${qtd}` : '', fatura: somaMes(f0, i) }));
+}
+// "gasto 45 farmácia c6" → o cartão pelo nome ou apelido (palavra inteira); o texto sai sem ele
+export function acharCartao(descricao: string, cartoes: Pick<Cartao, 'id' | 'nome' | 'apelidos' | 'ativo'>[]): { cartao_id: string | null; descricao: string } {
+  const t = fold(descricao);
+  let best: { id: string; w: string } | null = null;
+  for (const c of cartoes.filter((x) => x.ativo)) {
+    const words = [c.nome, ...String(c.apelidos || '').split(',')].map(fold).filter((w) => w.length >= 2);
+    for (const w of words) {
+      const re = new RegExp(`(^|\\s)${w.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}(?=\\s|$)`);
+      if (re.test(t) && (!best || w.length > best.w.length)) best = { id: c.id, w };
+    }
+  }
+  if (!best) return { cartao_id: null, descricao };
+  const words = descricao.split(/\s+/);
+  const n = best.w.split(' ').length;
+  for (let i = 0; i + n <= words.length; i++) {
+    if (fold(words.slice(i, i + n).join(' ')) === best.w) {
+      let a = i; if (a > 0 && /^(no|na|do|da|pelo|pela|cartao|cartão|com)$/i.test(words[a - 1])) a--;
+      if (a > 0 && /^(no|na|pelo|pela|com)$/i.test(words[a - 1]) && /^cart[aã]o$/i.test(words[a])) a--;
+      words.splice(a, i + n - a);
+      break;
+    }
+  }
+  return { cartao_id: best.id, descricao: words.join(' ').replace(/\s+/g, ' ').replace(/^[-–:,.\s]+|[-–:,.\s]+$/g, '').trim() };
+}
+
 // ── resumo do mês ──
 export interface LinhaCategoria { categoria: Categoria | null; orcamento: number; gasto: number; fixos: number; lancamentos: number }
 export interface ResumoMes {
@@ -92,13 +144,14 @@ export interface ResumoMes {
   totalOrcadoVariavel: number;
   totalGastoVariavel: number;
   semCategoria: number;                     // lançamentos sem categoria (falta definir)
+  aPagar: number;                           // contas fixas do mês ainda não marcadas como pagas
   previsto: number;                         // fixos + orçamento dos variáveis
   realizado: number;                        // fixos + o que já foi gasto nos variáveis
   porGrupo: Record<Grupo, { fixos: number; orcado: number; gasto: number }>;
 }
-export function resumoMes(cats: Categoria[], fixos: Fixo[], lancs: Lancamento[], mes: string): ResumoMes {
-  const doMes = lancs.filter((l) => mesDe(l.data) === mes);
-  const pagos = new Set(doMes.filter((l) => l.fixo_id).map((l) => l.fixo_id));
+export function resumoMes(cats: Categoria[], fixos: Fixo[], lancs: Lancamento[], mes: string, pagamentos: Pagamento[] = []): ResumoMes {
+  const doMes = lancs.filter((l) => competencia(l) === mes);
+  const pagos = new Set([...doMes.filter((l) => l.fixo_id).map((l) => l.fixo_id), ...pagamentos.filter((p) => p.fixo_id && mesDe(p.mes) === mes).map((p) => p.fixo_id)]);
   const fx = fixos.filter((f) => fixoNoMes(f, mes)).map((f) => ({ fixo: f, valor: valorMensal(f), parcela: parcelaNoMes(f, mes), pago: pagos.has(f.id) }));
   const variaveis = doMes.filter((l) => !l.fixo_id && !l.ignorar);
   const byCat = new Map<string, LinhaCategoria>();
@@ -120,7 +173,7 @@ export function resumoMes(cats: Categoria[], fixos: Fixo[], lancs: Lancamento[],
   const totalGastoVariavel = round2(porCategoria.reduce((s, r) => s + r.gasto, 0));
   return {
     mes, fixos: fx.sort((a, b) => (a.fixo.dia || 99) - (b.fixo.dia || 99) || b.valor - a.valor), totalFixos, porCategoria,
-    totalOrcadoVariavel, totalGastoVariavel, semCategoria: semCat.lancamentos,
+    totalOrcadoVariavel, totalGastoVariavel, semCategoria: semCat.lancamentos, aPagar: round2(fx.filter((f) => !f.pago).reduce((s, f) => s + f.valor, 0)),
     previsto: round2(totalFixos + porCategoria.reduce((s, r) => s + Math.max(r.orcamento, r.gasto), 0)),
     realizado: round2(totalFixos + totalGastoVariavel), porGrupo,
   };
@@ -168,7 +221,7 @@ export function padraoDaDescricao(desc: string): string {
 }
 
 // ── WhatsApp: "gasto 45 farmácia" ──
-export interface GastoMsg { valor: number; descricao: string; data: string }
+export interface GastoMsg { valor: number; descricao: string; data: string; parcelas: number }
 const GATILHO = /^(?:💸\s*|gast(?:o|ei|ou)\b\s*|g\s+(?=r?\$?\s*\d))/i;
 export function parseMensagemGasto(texto: string, hoje: string): GastoMsg | null {
   let t = String(texto || '').trim();
@@ -179,6 +232,9 @@ export function parseMensagemGasto(texto: string, hoje: string): GastoMsg | null
   const valor = parseValor(m[2]);
   if (!valor || valor <= 0 || valor > 100000) return null;
   let resto = (t.slice(0, m.index) + ' ' + t.slice((m.index || 0) + m[0].length)).replace(/\s+/g, ' ').trim();
+  let parcelas = 1;
+  const px = resto.match(/(?:^|\s)(?:em\s+)?(\d{1,2})\s*x(?=\s|$)/i);
+  if (px && Number(px[1]) >= 1 && Number(px[1]) <= 48) { parcelas = Number(px[1]); resto = (resto.slice(0, px.index) + ' ' + resto.slice((px.index || 0) + px[0].length)).replace(/\s+/g, ' ').trim(); }
   let data = hoje;
   const d0 = new Date(`${hoje}T12:00:00`);
   if (/\bontem\b/i.test(resto)) { d0.setDate(d0.getDate() - 1); data = dateKey(d0); resto = resto.replace(/\bontem\b/i, ''); }
@@ -196,7 +252,7 @@ export function parseMensagemGasto(texto: string, hoje: string): GastoMsg | null
     }
   }
   resto = resto.replace(/^(?:reais|real|no|na|em|de|com|pra|para|r\$)\s+/i, '').replace(/\s+/g, ' ').replace(/^[-–:,.\s]+|[-–:,.\s]+$/g, '').trim();
-  return { valor, descricao: resto.slice(0, 120), data };
+  return { valor, descricao: resto.slice(0, 120), data, parcelas };
 }
 
 // ── fatura do cartão ──

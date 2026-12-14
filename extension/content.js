@@ -3473,6 +3473,15 @@
     } finally { pfBusy = false; }
   }
   setInterval(() => { pfTick().catch(() => {}); }, 3000);
+  // 2.24.0: números pessoais que podem lançar (pf_config) → ponte; relê a cada 5 min
+  async function pfNumerosSync() {
+    let r = null;
+    try { r = await call('pfNumeros', {}); } catch { r = null; }
+    if (!r || !Array.isArray(r.numeros)) return;
+    try { await waRequest('pfSetNumeros', { numeros: r.numeros }, { timeout: 3000 }); } catch { /* ponte ainda não carregou: tenta de novo */ }
+  }
+  setTimeout(() => { pfNumerosSync().catch(() => {}); setInterval(() => { pfNumerosSync().catch(() => {}); }, 5 * 60 * 1000); }, 8000);
+  setTimeout(() => { pfNumerosSync().catch(() => {}); }, 30000);
   // 2.18.1: nome salvo na agenda de cada conversa → banco (wa_contact_names), para o ERP. Só da memória do WhatsApp
   // Web (sem consultar servidor, sem mexer no WA-JS): ao abrir a conversa, quando a lista carrega (1ª leitura que
   // der certo) e numa varredura leve a cada 30 min. Só grava o que mudou.

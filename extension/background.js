@@ -38,6 +38,7 @@ const HANDLERS = {
   setChatName:     (m) => WaApi.setChatName({ chatId: m.chatId, name: m.name, source: m.source }),
   saveContactNames: (m) => WaApi.saveContactNames({ items: m.items }), // 2.18.1: nome da agenda → banco
   pfGasto:          (m) => WaApi.pfGasto({ msgId: m.msgId, text: m.text, hoje: m.hoje }), // 2.23.0: "gasto 45 farmácia" → Finanças pessoais
+  pfNumeros:        ()  => WaApi.pfNumeros(), // 2.24.0: números pessoais que podem lançar gastos
   getGreetings:    ()  => WaApi.getGreetings(),
   setGreetings:    (m) => WaApi.setGreetings({ manha: m.manha, tarde: m.tarde, noite: m.noite }),
   uploadFile:      (m) => WaApi.uploadFile({ partType: m.partType, base64: m.base64, mime: m.mime, fileName: m.fileName }),

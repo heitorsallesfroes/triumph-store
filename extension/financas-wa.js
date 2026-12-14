@@ -34,6 +34,9 @@
     const valor = parseValor(m[2]);
     if (!valor || valor <= 0 || valor > 100000) return null;
     let resto = (t.slice(0, m.index) + ' ' + t.slice((m.index || 0) + m[0].length)).replace(/\s+/g, ' ').trim();
+    let parcelas = 1;
+    const px = resto.match(/(?:^|\s)(?:em\s+)?(\d{1,2})\s*x(?=\s|$)/i);
+    if (px && Number(px[1]) >= 1 && Number(px[1]) <= 48) { parcelas = Number(px[1]); resto = (resto.slice(0, px.index) + ' ' + resto.slice((px.index || 0) + px[0].length)).replace(/\s+/g, ' ').trim(); }
     let data = hoje;
     const d0 = new Date(`${hoje}T12:00:00`);
     if (/\bontem\b/i.test(resto)) { d0.setDate(d0.getDate() - 1); data = dateKey(d0); resto = resto.replace(/\bontem\b/i, ''); }
@@ -51,7 +54,49 @@
       }
     }
     resto = resto.replace(/^(?:reais|real|no|na|em|de|com|pra|para|r\$)\s+/i, '').replace(/\s+/g, ' ').replace(/^[-–:,.\s]+|[-–:,.\s]+$/g, '').trim();
-    return { valor, descricao: resto.slice(0, 120), data };
+    return { valor, descricao: resto.slice(0, 120), data, parcelas };
+  }
+
+  // ── cartão (igual a src/lib/financas.ts: faturaDe, parcelar, acharCartao) ──
+  const mesDe = (d) => d.slice(0, 7);
+  const somaMes = (mes, n) => { const i = Number(mes.slice(0, 4)) * 12 + Number(mes.slice(5, 7)) - 1 + n; return `${Math.floor(i / 12)}-${pad2((i % 12) + 1)}`; };
+  function faturaDe(data, c) {
+    const mes = mesDe(data);
+    if (!c || !c.fechamento) return mes;
+    const fecha = Number(data.slice(8, 10)) >= c.fechamento ? somaMes(mes, 1) : mes;
+    return c.vencimento && c.vencimento <= c.fechamento ? somaMes(fecha, 1) : fecha;
+  }
+  const ultimoDia = (mes) => new Date(Number(mes.slice(0, 4)), Number(mes.slice(5, 7)), 0).getDate();
+  const vencimentoDe = (mes, c) => `${mes}-${pad2(Math.min(c.vencimento || 1, ultimoDia(mes)))}`;
+  function parcelar(total, n, data, c) {
+    const qtd = Math.max(1, Math.min(48, Math.floor(n) || 1));
+    const base = Math.floor((total / qtd) * 100) / 100;
+    const primeira = round2(total - base * (qtd - 1));
+    const f0 = faturaDe(data, c);
+    return Array.from({ length: qtd }, (_, i) => ({ valor: i === 0 ? primeira : base, parcela: qtd > 1 ? `${i + 1}/${qtd}` : '', fatura: somaMes(f0, i) }));
+  }
+  function acharCartao(descricao, cartoes) {
+    const t = fold(descricao);
+    let best = null;
+    for (const c of (cartoes || []).filter((x) => x.ativo)) {
+      const words = [c.nome, ...String(c.apelidos || '').split(',')].map(fold).filter((w) => w.length >= 2);
+      for (const w of words) {
+        const re = new RegExp(`(^|\\s)${w.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}(?=\\s|$)`);
+        if (re.test(t) && (!best || w.length > best.w.length)) best = { id: c.id, w };
+      }
+    }
+    if (!best) return { cartao_id: null, descricao };
+    const words = descricao.split(/\s+/);
+    const n = best.w.split(' ').length;
+    for (let i = 0; i + n <= words.length; i++) {
+      if (fold(words.slice(i, i + n).join(' ')) === best.w) {
+        let a = i; if (a > 0 && /^(no|na|do|da|pelo|pela|cartao|cartão|com)$/i.test(words[a - 1])) a--;
+        if (a > 0 && /^(no|na|pelo|pela|com)$/i.test(words[a - 1]) && /^cart[aã]o$/i.test(words[a])) a--;
+        words.splice(a, i + n - a);
+        break;
+      }
+    }
+    return { cartao_id: best.id, descricao: words.join(' ').replace(/\s+/g, ' ').replace(/^[-–:,.\s]+|[-–:,.\s]+$/g, '').trim() };
   }
 
   const PADRAO = [
@@ -88,13 +133,14 @@
   function respostaLancado(r) {
     const d = `${r.data.slice(8, 10)}/${r.data.slice(5, 7)}`;
     const linhas = [`✅ Lançado: *${brl(r.valor)}*${r.descricao ? ` · ${r.descricao}` : ''} (${d})`];
+    if (r.cartao) linhas.push(`💳 ${r.cartao}${r.parcelas > 1 ? ` · ${r.parcelas}x de ${brl(r.valorParcela)}` : ''} · ${r.parcelas > 1 ? '1ª na ' : ''}fatura de ${MESES[Number(r.fatura.slice(5, 7)) - 1]}${r.vence ? ` (vence ${r.vence.slice(8, 10)}/${r.vence.slice(5, 7)})` : ''}`);
     if (r.ignorar) linhas.push('🚫 Marcado como "não é gasto pessoal"');
     else if (r.fixo) linhas.push(`🔁 Pagamento da conta fixa: ${r.fixo}`);
-    else if (r.categoria) linhas.push(`${r.emoji || '•'} ${r.categoria} · em ${MESES[Number(r.data.slice(5, 7)) - 1]}: ${brl(r.gastoMes)}${r.orcamento > 0 ? ` de ${brl(r.orcamento)}${r.gastoMes > r.orcamento ? ' ⚠️ passou do orçamento' : ''}` : ''}`);
+    else if (r.categoria) linhas.push(`${r.emoji || '•'} ${r.categoria} · em ${MESES[Number((r.fatura || r.data).slice(5, 7)) - 1]}: ${brl(r.gastoMes)}${r.orcamento > 0 ? ` de ${brl(r.orcamento)}${r.gastoMes > r.orcamento ? ' ⚠️ passou do orçamento' : ''}` : ''}`);
     else linhas.push('❓ Sem categoria: defina no ERP (Finanças pessoais › Lançamentos)');
     return linhas.join('\n');
   }
-  const AJUDA = 'Não entendi o valor 🤔 Exemplos:\n• gasto 45 farmácia\n• gastei 32,90 no ifood ontem\n• gasto 120 mercado 10/12';
+  const AJUDA = 'Não entendi o valor 🤔 Exemplos:\n• gasto 45 farmácia\n• gasto 45 farmácia c6\n• gasto 1200 tv 10x nubank\n• gastei 32,90 no ifood ontem\n• gasto 120 mercado 10/12';
 
-  root.TspFinancas = { fold, parseValor, parseMensagemGasto, temGatilho, adivinhar, respostaLancado, AJUDA, dateKey };
+  root.TspFinancas = { fold, parseValor, parseMensagemGasto, temGatilho, adivinhar, respostaLancado, AJUDA, dateKey, faturaDe, vencimentoDe, parcelar, acharCartao };
 })(typeof globalThis !== 'undefined' ? globalThis : this);

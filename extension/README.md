@@ -20,7 +20,7 @@ de etiqueta, sempre com o nome junto:
   `wa_labels`, `wa_contacts` e `wa_contact_labels`). Ficam só no nosso
   sistema e são a base dos follows e dos disparos.
 
-Versão atual: **2.23.0** (precisa do **Google Chrome 111 ou mais novo**)
+Versão atual: **2.24.0** (precisa do **Google Chrome 111 ou mais novo**)
 
 ---
 
@@ -802,6 +802,13 @@ guardada.
 ---
 
 ## O que mudou
+
+### 2.24.0 — 💳 Cartão e parcelas no WhatsApp; lançar do número pessoal
+- "**gasto 45 farmácia c6**" / "**gasto 1200 tv 10x nubank**": o cartão (pelo nome ou pelas palavras cadastradas no ERP,
+  Finanças pessoais › Cartões) sai do texto e a compra cai na **fatura certa** (pelo dia de fechamento); parcelado vira uma
+  linha por fatura. A resposta mostra o cartão, as parcelas e quando vence.
+- Do seu **celular pessoal para o número da loja**: só os números cadastrados em Finanças pessoais › Categorias e ajustes
+  (o painel passa a lista para a ponte a cada 5 min). Mensagem de cliente nunca é lida.
 
 ### 2.23.0 — 💸 Gastos pessoais pelo WhatsApp
 - Na conversa **com você mesmo**, mande "**gasto 45 farmácia**", "**gastei 32,90 no ifood ontem**" ou "**g 120 mercado 10/12**".
