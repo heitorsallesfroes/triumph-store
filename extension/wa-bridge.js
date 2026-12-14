@@ -1807,8 +1807,26 @@
     return { scanned: true, items, leads, loadedOld: loads };
   }
 
+  // 2.23.0: Finanças pessoais — mensagem SUA na conversa com você mesmo que começa com "gasto"/"gastei"/"g 45"/"💸".
+  // Sai só o id e o texto dessa mensagem (nunca de outra conversa); o painel lança no ERP e responde ali mesmo.
+  const SELF_MAX = 50;
+  const selfQueue = [];
+  const SELF_GASTO_RE = /^\s*(?:💸|gast(?:o|ei|ou)\b|g\s+r?\$?\s*\d)/i;
+  function onSelfMessage(m) {
+    const chatId = convChatId(m);
+    if (!chatId || !myIds().has(chatId)) return;
+    if (safe(() => m.type, '') !== 'chat') return;
+    const body = safe(() => m.body, '');
+    if (typeof body !== 'string' || !SELF_GASTO_RE.test(body)) return;
+    const id = String(safe(() => m.id._serialized, '') || '');
+    if (!id || selfQueue.some((x) => x.id === id)) return;
+    selfQueue.push({ id, chatId, text: body.slice(0, 300), t: Number(safe(() => m.t, 0)) || Math.floor(Date.now() / 1000) });
+    if (selfQueue.length > SELF_MAX) selfQueue.splice(0, selfQueue.length - SELF_MAX);
+  }
+
   function onNewMessage(m) {
     try { onConvMessage(m); } catch { /* mensagem estranha: ignora */ }
+    try { if (safe(() => m.id.fromMe, false) === true) onSelfMessage(m); } catch { /* ignora */ }
     try {
       if (safe(() => m.id.fromMe, false) === true) { onMyMessage(m); return; }
       if (safe(() => m.id.fromMe, true)) return;
@@ -2183,6 +2201,7 @@
     verifyChatPhone: (payload) => verifyChatPhone(payload),
     adLeads: () => adLeads(),
     myMessages: () => mineQueue.splice(0, mineQueue.length),
+    selfGastos: () => selfQueue.splice(0, selfQueue.length), // 2.23.0
     adAttributions: (payload) => adAttributions(payload),
     labelChatIds: (payload) => labelChatIds(payload),
     labelAllChats: (payload) => labelAllChats(payload), // 2.12.5

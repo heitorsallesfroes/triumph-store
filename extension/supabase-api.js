@@ -4455,6 +4455,46 @@
     return { available: true, saved: rows.length };
   }
 
+  // ── 2.23.0: Finanças pessoais pelo WhatsApp ("gasto 45 farmácia" na conversa com você mesmo) ──
+  // Lê a mensagem (financas-wa.js, a mesma leitura do ERP), acha a categoria (regras, nome da categoria, palavras de
+  // fábrica), grava em pf_lancamentos com chave "wa:<id da mensagem>" (a mesma mensagem nunca entra duas vezes, nem
+  // com duas abas abertas) e devolve o total do mês na categoria para a resposta. Sem as tabelas: { available: false }.
+  const PF_TABLES = ['pf_lancamentos', 'pf_categorias', 'pf_regras', 'pf_fixos'];
+  async function pfGasto({ msgId, text, hoje }) {
+    const F = root.TspFinancas;
+    if (!F) throw new Error('Leitura de gastos indisponível');
+    if (typeof msgId !== 'string' || !/^[\w@.:-]{6,200}$/.test(msgId)) throw new Error('Mensagem inválida');
+    const dia = typeof hoje === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(hoje) ? hoje : F.dateKey(new Date());
+    const g = F.parseMensagemGasto(text, dia);
+    if (!g) return { available: true, parsed: false };
+    try {
+      const [cats, regras, fixos] = await Promise.all([
+        restRaw('pf_categorias?select=id,nome,emoji,orcamento,ativo&limit=500'),
+        restRaw('pf_regras?select=padrao,categoria_id,fixo_id,ignorar&limit=2000'),
+        restRaw('pf_fixos?select=id,descricao&limit=500'),
+      ]);
+      const p = F.adivinhar(g.descricao, regras, cats);
+      const row = { data: g.data, valor: g.valor, descricao: g.descricao, categoria_id: p.categoria_id, fixo_id: p.fixo_id, ignorar: !!p.ignorar, origem: 'whatsapp', chave: `wa:${msgId}` };
+      const ins = await restRaw('pf_lancamentos?on_conflict=chave', json('POST', 'resolution=ignore-duplicates,return=representation', [row]));
+      if (!Array.isArray(ins) || !ins.length) return { available: true, parsed: true, duplicate: true };
+      const cat = p.categoria_id ? cats.find((c) => c.id === p.categoria_id) : null;
+      let gastoMes = 0;
+      if (cat) {
+        const ini = `${g.data.slice(0, 7)}-01`;
+        const [y, m] = g.data.slice(0, 7).split('-').map(Number);
+        const fim = m === 12 ? `${y + 1}-01-01` : `${y}-${String(m + 1).padStart(2, '0')}-01`;
+        const rows = await restRaw(`pf_lancamentos?select=valor&categoria_id=eq.${cat.id}&fixo_id=is.null&ignorar=eq.false&data=gte.${ini}&data=lt.${fim}&limit=5000`);
+        gastoMes = Math.round((rows || []).reduce((s, x) => s + (Number(x.valor) || 0), 0) * 100) / 100;
+      }
+      const fixo = p.fixo_id ? (fixos.find((f) => f.id === p.fixo_id) || {}).descricao || 'conta fixa' : null;
+      const out = { ...g, categoria: cat ? cat.nome : null, emoji: cat ? cat.emoji : null, orcamento: cat ? Number(cat.orcamento) || 0 : 0, gastoMes, fixo, ignorar: !!p.ignorar };
+      return { available: true, parsed: true, duplicate: false, lancamento: out, resposta: F.respostaLancado(out) };
+    } catch (err) {
+      if (tableMissing(err, PF_TABLES)) return { available: false };
+      throw err;
+    }
+  }
+
   // 2.8.3: textos da {saudacao} (system_config, chave wa_greetings; sem migration)
   const GREET_KEY = 'wa_greetings';
   const GREET_DEFAULT = { manha: 'Bommmm dia', tarde: 'Uma ótima tarde', noite: 'Uma ótima noite' };
@@ -4803,7 +4843,7 @@
     followReserve, followAdd, followMove, ENGINE_MISSING,
     fetchSchedules, createSchedule, cancelSchedule, dueSchedules, claimSchedule, finishSchedule,
     saveItem, deleteItem, itemUsage, createCategory, renameCategory, setCategoryFollow, deleteCategory, reorderCategories, moveItems,
-    getChatName, setChatName, saveContactNames, getGreetings, setGreetings, uploadFile, partsTableExists,
+    getChatName, setChatName, saveContactNames, pfGasto, getGreetings, setGreetings, uploadFile, partsTableExists,
     fetchMediaLibrary, createMediaFolder, renameMediaFolder, deleteMediaFolder, reorderMediaFolders, uploadMedia, updateMedia,
     incrementMediaUsage, mediaUsage, deleteMedia, importMediaFromItems,
     fetchLibrary, incrementUsage, fetchFile, isAllowedFileUrl, MAX_FILE_BYTES,

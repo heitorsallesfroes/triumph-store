@@ -3449,6 +3449,30 @@
     if (nameLearner.size()) await learnFlush();
   }
   setInterval(() => { learnTick().catch(() => {}); }, 4000);
+  // 2.23.0: Finanças pessoais pelo WhatsApp — "gasto 45 farmácia" na conversa com você mesmo vira lançamento no ERP
+  // (pfGasto em supabase-api.js) e a resposta (valor, categoria e quanto já foi no mês) volta na mesma conversa.
+  let pfBusy = false;
+  async function pfTick() {
+    if (pfBusy) return;
+    pfBusy = true;
+    try {
+      let got = null;
+      try { got = await waRequest('selfGastos', {}, { timeout: 2000 }); } catch { got = null; }
+      if (!Array.isArray(got) || !got.length) return;
+      const hoje = globalThis.TspFinancas ? globalThis.TspFinancas.dateKey(new Date()) : null;
+      for (const m of got) {
+        if (!m || !m.id || !m.chatId) continue;
+        if (Date.now() / 1000 - (Number(m.t) || 0) > 15 * 60) continue; // só mensagens novas
+        let r = null;
+        try { r = await call('pfGasto', { msgId: m.id, text: m.text, hoje }); } catch { r = null; }
+        if (!r || r.available === false || r.duplicate) continue;
+        const text = r.parsed ? r.resposta : (globalThis.TspFinancas && globalThis.TspFinancas.AJUDA);
+        if (!text) continue;
+        try { await waRequest('sendText', { chatId: m.chatId, text, typingMs: 0 }, { timeout: 20000 }); } catch { /* sem resposta: o lançamento já foi */ }
+      }
+    } finally { pfBusy = false; }
+  }
+  setInterval(() => { pfTick().catch(() => {}); }, 3000);
   // 2.18.1: nome salvo na agenda de cada conversa → banco (wa_contact_names), para o ERP. Só da memória do WhatsApp
   // Web (sem consultar servidor, sem mexer no WA-JS): ao abrir a conversa, quando a lista carrega (1ª leitura que
   // der certo) e numa varredura leve a cada 30 min. Só grava o que mudou.

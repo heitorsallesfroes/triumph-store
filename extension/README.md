@@ -20,7 +20,7 @@ de etiqueta, sempre com o nome junto:
   `wa_labels`, `wa_contacts` e `wa_contact_labels`). Ficam só no nosso
   sistema e são a base dos follows e dos disparos.
 
-Versão atual: **2.22.1** (precisa do **Google Chrome 111 ou mais novo**)
+Versão atual: **2.23.0** (precisa do **Google Chrome 111 ou mais novo**)
 
 ---
 
@@ -802,6 +802,14 @@ guardada.
 ---
 
 ## O que mudou
+
+### 2.23.0 — 💸 Gastos pessoais pelo WhatsApp
+- Na conversa **com você mesmo**, mande "**gasto 45 farmácia**", "**gastei 32,90 no ifood ontem**" ou "**g 120 mercado 10/12**".
+  O gasto entra no ERP (Gestão › Finanças pessoais), com a categoria achada pelas regras, e a resposta chega na mesma
+  conversa: valor, categoria e quanto já foi no mês (avisa se passou do orçamento). Sem valor, responde com exemplos.
+- Só lê mensagens suas na conversa com você mesmo que começam com "gasto", "gastei", "g 45" ou 💸. Nada de outras conversas.
+- A mesma mensagem nunca entra duas vezes (nem com duas abas). Leitura em `financas-wa.js` (igual à do ERP, `src/lib/financas.ts`).
+  Teste: `node extension/tests/financas-wa.test.cjs`.
 
 ### 2.22.1 — Pedido do site: pulseiras cadastradas como produto
 - As pulseiras do kit agora são achadas também nos **produtos** do ERP (ex.: "Pulseira Aço Milanese Preta - 45/49mm"),

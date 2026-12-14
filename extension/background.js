@@ -1,6 +1,6 @@
 // Service worker: faz as chamadas ao Supabase pelo painel (content.js),
 // fora das regras de CSP/CORS da página do WhatsApp.
-importScripts('config.js', 'auth.js', 'sale-calc.js', 'rich-parts.js', 'supabase-api.js');
+importScripts('config.js', 'auth.js', 'sale-calc.js', 'rich-parts.js', 'financas-wa.js', 'supabase-api.js');
 
 const HANDLERS = {
   fetchLibrary:   ()  => WaApi.fetchLibrary(),
@@ -37,6 +37,7 @@ const HANDLERS = {
   getChatName:     (m) => WaApi.getChatName({ chatId: m.chatId }),
   setChatName:     (m) => WaApi.setChatName({ chatId: m.chatId, name: m.name, source: m.source }),
   saveContactNames: (m) => WaApi.saveContactNames({ items: m.items }), // 2.18.1: nome da agenda → banco
+  pfGasto:          (m) => WaApi.pfGasto({ msgId: m.msgId, text: m.text, hoje: m.hoje }), // 2.23.0: "gasto 45 farmácia" → Finanças pessoais
   getGreetings:    ()  => WaApi.getGreetings(),
   setGreetings:    (m) => WaApi.setGreetings({ manha: m.manha, tarde: m.tarde, noite: m.noite }),
   uploadFile:      (m) => WaApi.uploadFile({ partType: m.partType, base64: m.base64, mime: m.mime, fileName: m.fileName }),
