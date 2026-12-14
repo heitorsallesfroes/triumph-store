@@ -27,6 +27,7 @@ import {
   RefreshCw,
   FileText,
   NotebookPen,
+  Wallet,
 } from 'lucide-react';
 import { supabase } from '../lib/supabase';
 import { BADGE_EVENT, fetchPendentesHoje } from '../lib/anotacoesDb';
@@ -81,6 +82,7 @@ const menuGroups = [
       { id: 'resumo-anual',  label: 'Resumo Anual',     icon: Calendar   },
       { id: 'notas-fiscais', label: 'Notas fiscais',    icon: FileText   },
       { id: 'anotacoes',     label: 'Anotações',        icon: NotebookPen },
+      { id: 'financas',      label: 'Finanças pessoais', icon: Wallet },
       { id: 'settings',     label: 'Configurações',    icon: Settings   },
     ],
   },

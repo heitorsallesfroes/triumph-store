@@ -20,6 +20,7 @@ import SmallSales from './pages/SmallSales';
 import CorreiosTracking from './pages/CorreiosTracking';
 import NotasFiscais from './pages/NotasFiscais';
 import Anotacoes from './pages/Anotacoes';
+import FinancasPessoais from './pages/FinancasPessoais';
 import { loadSystemConfig } from './lib/systemConfig';
 import { takeErpLink } from './lib/erpLink';
 import { initialRoute, parseRoute, readStored, writeRoute } from './lib/erpRoute';
@@ -129,6 +130,8 @@ function App() {
         return <NotasFiscais />;
       case 'anotacoes':
         return <Anotacoes />;
+      case 'financas':
+        return <FinancasPessoais />;
       case 'settings':
         return <Settings />;
       default:
