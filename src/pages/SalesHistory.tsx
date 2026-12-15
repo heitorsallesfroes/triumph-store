@@ -552,7 +552,19 @@ export default function SalesHistory({ focusSaleId = null }: { focusSaleId?: str
         shipping_label_url: result.label_url,
         shipping_status: 'Etiqueta gerada',
       };
-      if (result.label_price != null) labelUpdate.delivery_cost = result.label_price;
+      if (result.label_price != null) {
+        // Frete real da etiqueta: atualiza também custo total e lucro (senão o custo do produto
+        // no relatório ficava menor, porque ele é total_cost − frete).
+        const { data: fresh } = await supabase.from('sales')
+          .select('total_cost, delivery_cost, net_received').eq('id', sale.id).single();
+        const newCost = Number(result.label_price);
+        labelUpdate.delivery_cost = newCost;
+        if (fresh) {
+          const newTotalCost = Number(fresh.total_cost || 0) - Number(fresh.delivery_cost || 0) + newCost;
+          labelUpdate.total_cost = Math.round(newTotalCost * 100) / 100;
+          labelUpdate.profit = Math.round((Number(fresh.net_received || 0) - newTotalCost) * 100) / 100;
+        }
+      }
 
       const { error } = await supabase.from('sales').update(labelUpdate).eq('id', sale.id);
       if (error) throw error;

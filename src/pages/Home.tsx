@@ -13,6 +13,7 @@ const allRows = <T = any>(mk: (from: number, to: number) => PromiseLike<{ data: 
   fetchAllRows<T>(mk).then((data) => ({ data }), () => ({ data: null as T[] | null }));
 import { getTodayInBrazil, getYesterdayInBrazil } from '../lib/dateUtils';
 import { toAdSpendReal } from '../lib/adTax';
+import { sumOperationalCosts } from '../lib/opCosts';
 import AdTaxBreakdown from '../components/AdTaxBreakdown';
 import {
   ShoppingCart, TrendingUp, TrendingDown, Watch, DollarSign,
@@ -548,7 +549,7 @@ export default function Home({ onNavigate }: { onNavigate: (page: string) => voi
         .gte('sale_date', `${startStr}T00:00:00`).lte('sale_date', `${endStr}T23:59:59`)
         .order('id').range(f, t)),
       allRows<any>((f, t) => supabase.from('ad_spend').select('date, amount').gte('date', startStr).lte('date', endStr).order('id').range(f, t)),
-      supabase.from('operational_costs').select('id, amount, is_active, created_at'),
+      supabase.from('operational_costs').select('id, amount, is_active, created_at, deactivated_at'),
       allRows<{ cost_id: string; amount_paid: number | null; month: string }>((f, t) => supabase.from('operational_cost_payments').select('cost_id, amount_paid, month')
         .gte('month', rangeStartMonthStr).lte('month', rangeEndMonthStr).order('id').range(f, t)),
       allRows<{ amount: number; date: string | null }>((f, t) => supabase.from('operational_costs_avulsos').select('amount, date')
@@ -575,12 +576,7 @@ export default function Home({ onNavigate }: { onNavigate: (page: string) => voi
         const paymentsMap = new Map(
           opPayments.filter(p => p.month === monthStr).map(p => [p.cost_id, Number(p.amount_paid ?? 0)])
         );
-        const baseTotal = opCosts.reduce((sum, c) => {
-          if (c.created_at && c.created_at.slice(0, 7) > monthStr) return sum;
-          if (c.is_active === false && monthStr >= currentMonthStr) return sum;
-          if (paymentsMap.has(c.id)) return sum + paymentsMap.get(c.id)!;
-          return sum + Number(c.amount);
-        }, 0);
+        const baseTotal = sumOperationalCosts(opCosts, paymentsMap, monthStr, currentMonthStr);
         const avulsosTotal = opAvulsos
           .filter(a => (a.date || '').slice(0, 7) === monthStr)
           .reduce((sum, a) => sum + Number(a.amount), 0);

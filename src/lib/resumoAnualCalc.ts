@@ -5,6 +5,21 @@
 
 const PAGE_SIZE = 1000;
 
+// Mesma regra de src/lib/opCosts.ts (copiada aqui porque este arquivo não tem imports):
+// custo excluído só conta nos meses ANTERIORES ao mês da exclusão.
+type OpCost = { id: string; amount: number | string; is_active?: boolean | null; created_at?: string | null; deactivated_at?: string | null };
+function sumOperationalCosts(costs: OpCost[], amountForMonth: Map<string, number>, month: string, currentMonth: string): number {
+  return costs.reduce((sum, c) => {
+    if (c.created_at && c.created_at.slice(0, 7) > month) return sum;
+    if (c.is_active === false) {
+      const deactivatedMonth = c.deactivated_at ? c.deactivated_at.slice(0, 7) : currentMonth;
+      if (month >= deactivatedMonth) return sum;
+    }
+    if (amountForMonth.has(c.id)) return sum + amountForMonth.get(c.id)!;
+    return sum + Number(c.amount || 0);
+  }, 0);
+}
+
 // Busca todas as linhas de uma consulta em páginas de 1000 (limite do Supabase),
 // para nunca cortar resultados. A consulta precisa ter uma ordenação estável.
 export async function fetchAllRows<T = any>(
@@ -55,6 +70,7 @@ export interface MonthInput {
   smallSales: any[];         // small_sales do mês
   calculateCardFee: CardFeeFn;
   packagingCost: number;     // R$/un (system_config.packaging_cost)
+  adTaxRate: number;         // imposto sobre ads (system_config.ad_tax_rate)
 }
 
 export interface MonthResult {
@@ -80,7 +96,7 @@ const CARD_METHODS = ['credit_card', 'debit_card', 'payment_link'];
 export async function loadYearMonths(
   supabase: any,
   year: number,
-  opts: { currentMonthStr: string; calculateCardFee: CardFeeFn; packagingCostFor: (monthStr: string) => number },
+  opts: { currentMonthStr: string; calculateCardFee: CardFeeFn; packagingCostFor: (monthStr: string) => number; adTaxRate: number },
 ): Promise<MonthResult[]> {
   const y = year;
   const yStart = `${y}-01-01`;
@@ -103,7 +119,7 @@ export async function loadYearMonths(
       .gte('date', yStart).lte('date', yEnd).order('id').range(f, t)),
     fetchAllRows((f, t) => supabase.from('operational_cost_payments').select('id,cost_id,amount_paid,month')
       .gte('month', `${y}-01`).lte('month', `${y}-12`).order('id').range(f, t)),
-    fetchAllRows((f, t) => supabase.from('operational_costs').select('id,amount,is_active,created_at')
+    fetchAllRows((f, t) => supabase.from('operational_costs').select('id,amount,is_active,created_at,deactivated_at')
       .order('id').range(f, t)),
     fetchAllRows((f, t) => supabase.from('motoboy_payments').select('id,amount,date')
       .gte('date', yStart).lte('date', yEnd).order('id').range(f, t)),
@@ -173,6 +189,7 @@ export async function loadYearMonths(
     smallSales: smallM[idx],
     calculateCardFee: opts.calculateCardFee,
     packagingCost: opts.packagingCostFor(`${y}-${String(idx + 1).padStart(2, '0')}`),
+    adTaxRate: opts.adTaxRate,
   }));
 }
 
@@ -187,9 +204,9 @@ export function computeMonth(i: MonthInput): MonthResult {
     return s + n(v.total_cost) - deliv;
   }, 0);
 
+  // Só as vendas de smartwatch: a entrega das pequenas vendas já entra em smallDeliv (senão contava 2 vezes).
   const motoboyDeliveryFees =
-    i.motoboyFeesSales.reduce((s, r) => s + n(r.delivery_fee), 0) +
-    i.motoboyFeesSmall.reduce((s, r) => s + n(r.delivery_fee), 0);
+    i.motoboyFeesSales.reduce((s, r) => s + n(r.delivery_fee), 0);
   const motoboyExtras = i.motoboyExtras.reduce((s, r) => s + Number(r.amount), 0);
   const correios = i.sales
     .filter(v => v.status === 'finalizado' && v.delivery_type === 'correios')
@@ -204,16 +221,12 @@ export function computeMonth(i: MonthInput): MonthResult {
   const adSpend = i.adSpendRows.reduce((s, r) => s + Number(r.amount), 0);
 
   const paymentsMap = new Map(i.costPayments.map(r => [r.cost_id, Number(r.amount_paid ?? 0)]));
-  const totalOpCosts = i.allCosts.reduce((sum, c) => {
-    if (c.created_at && c.created_at.slice(0, 7) > i.monthStr) return sum;
-    if (c.is_active === false && i.monthStr >= i.currentMonthStr) return sum;
-    if (paymentsMap.has(c.id)) return sum + paymentsMap.get(c.id)!;
-    return sum + Number(c.amount);
-  }, 0);
+  const totalOpCosts = sumOperationalCosts(i.allCosts, paymentsMap, i.monthStr, i.currentMonthStr);
   const avulsosTotal = i.avulsos.reduce((s, r) => s + Number(r.amount), 0);
   const operationalCosts = totalOpCosts + avulsosTotal;
 
-  const lucroSmartwatch = totalLiquido - totalCustoProdutos - totalCustoEntregas - adSpend - operationalCosts - custoEmbalagens;
+  // Ads pelo valor real (gasto + imposto), igual ao Relatório Mensal.
+  const lucroSmartwatch = totalLiquido - totalCustoProdutos - totalCustoEntregas - adSpend * (1 + i.adTaxRate) - operationalCosts - custoEmbalagens;
 
   // ── Pequenas vendas ──
   const ss = i.smallSales;

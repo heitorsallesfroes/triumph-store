@@ -8,6 +8,7 @@ import { supabase } from '../lib/supabase';
 import { calculateCardFee } from '../lib/cardFees';
 import { toAdSpendReal } from '../lib/adTax';
 import { getPackagingCost } from '../lib/systemConfig';
+import { sumOperationalCosts } from '../lib/opCosts';
 import AdTaxBreakdown from '../components/AdTaxBreakdown';
 import {
   TrendingUp, DollarSign, ShoppingCart, Package, Truck,
@@ -231,7 +232,7 @@ export default function ResumoMensal() {
       const [ey, em, ed] = endDate.split('-').map(Number);
       const endUTC = new Date(Date.UTC(ey, em - 1, ed + 1)).toISOString().split('T')[0] + 'T03:00:00.000Z';
 
-      const [salesRes, adRes, costsPayRes, allCostsRes, motoboyExtrasRes, motoboyFeesRes, motoboySmallFeesRes, avulsosRes, refundRes] = await Promise.all([
+      const [salesRes, adRes, costsPayRes, allCostsRes, motoboyExtrasRes, motoboyFeesRes, avulsosRes, refundRes] = await Promise.all([
         supabase.from('sales')
           .select('id,sale_date,total_sale_price,net_received,total_cost,delivery_fee,delivery_cost,delivery_type,status,city,neighborhood,payment_method')
           .neq('status', 'cancelado')
@@ -240,18 +241,13 @@ export default function ResumoMensal() {
           .lte('sale_date', endDate + 'T23:59:59'),
         supabase.from('ad_spend').select('amount').gte('date', startDate).lte('date', endDate),
         supabase.from('operational_cost_payments').select('cost_id, amount_paid').eq('month', monthStr),
-        supabase.from('operational_costs').select('id, amount, is_active, created_at'),
+        supabase.from('operational_costs').select('id, amount, is_active, created_at, deactivated_at'),
         supabase.from('motoboy_payments').select('amount').gte('date', startDate).lte('date', endDate),
         supabase.from('sales').select('delivery_fee')
           .eq('delivery_type', 'motoboy')
           .in('status', ['finalizado', 'concluido'])
           .gte('finalized_at', startUTC)
           .lt('finalized_at', endUTC),
-        supabase.from('small_sales').select('delivery_fee')
-          .eq('delivery_type', 'motoboy')
-          .not('motoboy_id', 'is', null)
-          .gte('created_at', startUTC)
-          .lt('created_at', endUTC),
         supabase.from('operational_costs_avulsos').select('amount')
           .gte('date', startDate)
           .lte('date', endDate),
@@ -276,22 +272,17 @@ export default function ResumoMensal() {
 
       setAdSpend((adRes.data || []).reduce((sum, r) => sum + Number(r.amount), 0));
       const paymentsMap = new Map((costsPayRes.data || []).map(r => [r.cost_id, Number(r.amount_paid ?? 0)]));
-      const totalOpCosts = (allCostsRes.data || []).reduce((sum, c) => {
-        // Custo ainda não existia no mês consultado (criado depois do mês).
-        if (c.created_at && c.created_at.slice(0, 7) > monthStr) return sum;
-        // Custo excluído: some a partir do mês atual (inclusive) em diante, mas continua nos meses anteriores.
-        if (c.is_active === false && monthStr >= currentMonthStr) return sum;
-        if (paymentsMap.has(c.id)) return sum + paymentsMap.get(c.id)!;
-        return sum + Number(c.amount);
-      }, 0);
+      // Custo excluído só conta nos meses anteriores à exclusão (não soma o antigo + o novo).
+      const totalOpCosts = sumOperationalCosts(allCostsRes.data || [], paymentsMap, monthStr, currentMonthStr);
       const avulsosTotal = (avulsosRes.data || []).reduce((sum, r) => sum + Number(r.amount), 0);
       setOperationalCosts(totalOpCosts + avulsosTotal);
       const refundSales = refundRes.data || [];
       setRefundData({ count: refundSales.length, total: refundSales.reduce((s, r) => s + Number(r.total_sale_price), 0) });
       setMotoboyExtras((motoboyExtrasRes.data || []).reduce((sum, r) => sum + Number(r.amount), 0));
       const salesFees = (motoboyFeesRes.data || []).reduce((sum, r) => sum + Number(r.delivery_fee || 0), 0);
-      const smallFees = (motoboySmallFeesRes.data || []).reduce((sum, r) => sum + Number(r.delivery_fee || 0), 0);
-      setMotoboyDeliveryFees(salesFees + smallFees);
+      // Entregas de motoboy das pequenas vendas já entram no bloco "Pequenas Vendas" (delivery_fee),
+      // então aqui ficam só as das vendas de smartwatch — senão contava 2 vezes.
+      setMotoboyDeliveryFees(salesFees);
 
       const { data: ssData } = await supabase
         .from('small_sales')
@@ -320,10 +311,10 @@ export default function ResumoMensal() {
   const swCount         = saleItems.filter(i => (i.products as any)?.category === 'smartwatch').reduce((s, i) => s + i.quantity, 0);
   const packagingCostPerUnit = getPackagingCost(`${selected.year}-${String(selected.month).padStart(2, '0')}`);
   const custoEmbalagens = swCount * packagingCostPerUnit;
-  const lucroSmartwatch = totalLiquido - totalCustoProdutos - totalCustoEntregas - adSpend - operationalCosts - custoEmbalagens;
-  const margemSmartwatch = totalBruto > 0 ? (lucroSmartwatch / totalBruto) * 100 : 0;
-
+  // Ads entram pelo valor REAL (gasto do Gerenciador + imposto), igual ao DRE.
   const adSpendReal = toAdSpendReal(adSpend);
+  const lucroSmartwatch = totalLiquido - totalCustoProdutos - totalCustoEntregas - adSpendReal - operationalCosts - custoEmbalagens;
+  const margemSmartwatch = totalBruto > 0 ? (lucroSmartwatch / totalBruto) * 100 : 0;
   const roas = adSpend > 0 ? totalBruto / adSpendReal : null;
   const roi  = adSpend > 0 ? (lucroSmartwatch / adSpendReal) * 100 : null;
   const cpv  = adSpend > 0 && sales.length > 0 ? adSpendReal / sales.length : null;
@@ -442,7 +433,7 @@ export default function ResumoMensal() {
     modelFinancialMap.set(key, { qty: cur.qty + item.quantity, lucroBruto: cur.lucroBruto + grossProfit });
   });
 
-  const fixedCostPerUnit = swCount > 0 ? (adSpend + operationalCosts + custoEmbalagens) / swCount : 0;
+  const fixedCostPerUnit = swCount > 0 ? (adSpendReal + operationalCosts + custoEmbalagens) / swCount : 0;
 
   const paymentMap = new Map<string, number>();
   sales.forEach(s => {
@@ -578,7 +569,7 @@ export default function ResumoMensal() {
     const dreLucroBruto = dreRecLiq - dreCustoProd - custoEmbalagens;
     const dreCustoEntr  = totalCustoEntregas + smallSalesDeliveryCost;
     const dreImpostoAds = adSpendReal - adSpend;
-    const dreLucroOperacional = consolidadoLucro - dreImpostoAds;
+    const dreLucroOperacional = consolidadoLucro; // lucro já desconta ads com imposto
     const dreMargemEbit = consolidadoBruto > 0 ? (dreLucroOperacional / consolidadoBruto) * 100 : 0;
 
     // ── Aba 1: Smartwatches ──────────────────────────────────────────────────
@@ -649,7 +640,7 @@ export default function ResumoMensal() {
       [sLbl('  ↳ Taxas de Cartão', true),       sMon(dreCardFees, true)],
       [sLbl('  ↳ Custo Produtos', true),        sMon(dreCustoProd, true)],
       [sLbl('  ↳ Custo Entregas', true),        sMon(dreCustoEntr, true)],
-      [sLbl('  ↳ Ads + Operacional', true),     sMon(adSpend + operationalCosts, true)],
+      [sLbl('  ↳ Ads (c/ imposto) + Operacional', true), sMon(adSpendReal + operationalCosts, true)],
       [mt(), mt()],
       [sSecCell('RESULTADO'), sSecBg()],
       [sLbl('Lucro Total da Empresa'),           sResultMon(consolidadoLucro)],
@@ -838,7 +829,7 @@ export default function ResumoMensal() {
                     <PLRow label="Custo produtos"    value={`− ${fmt(totalCustoProdutos)}`}   color="text-red-400" />
                     <PLRow label="Embalagens"        value={`− ${fmt(custoEmbalagens)}`}      color="text-red-400" />
                     <PLRow label="Custo entregas"    value={`− ${fmt(totalCustoEntregas)}`}   color="text-red-400" />
-                    <PLRow label="Ads"               value={`− ${fmt(adSpend)}`}              color="text-red-400" />
+                    <PLRow label="Ads (c/ imposto)"  value={`− ${fmt(adSpendReal)}`}          color="text-red-400" />
                     <PLRow label="Operacional"       value={`− ${fmt(operationalCosts)}`}     color="text-red-400" />
                     <div className="border-t border-gray-700 pt-1">
                       <PLRow label="Lucro" value={fmt(lucroSmartwatch)}
@@ -962,8 +953,8 @@ export default function ResumoMensal() {
                       <span>{fmt(totalCustoEntregas + smallSalesDeliveryCost)}</span>
                     </div>
                     <div className="flex justify-between">
-                      <span>Ads + Operacional</span>
-                      <span>{fmt(adSpend + operationalCosts)}</span>
+                      <span>Ads (c/ imposto) + Operacional</span>
+                      <span>{fmt(adSpendReal + operationalCosts)}</span>
                     </div>
                   </div>
                 </div>
@@ -1047,7 +1038,7 @@ export default function ResumoMensal() {
             const lucroBruto       = receitaLiquida - custoProdutos - custoEmbalagens;
             const custoEntregas    = totalCustoEntregas + smallSalesDeliveryCost;
             const impostoAds       = adSpendReal - adSpend;
-            const lucroOperacional = consolidadoLucro - impostoAds;
+            const lucroOperacional = consolidadoLucro; // já desconta ads + imposto
             const margemEbit       = consolidadoBruto > 0 ? (lucroOperacional / consolidadoBruto) * 100 : 0;
             const R = (n: number) =>
               `R$ ${n.toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;

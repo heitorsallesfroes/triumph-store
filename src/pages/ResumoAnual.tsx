@@ -8,7 +8,7 @@ import {
 } from 'lucide-react';
 import { supabase } from '../lib/supabase';
 import { calculateCardFee } from '../lib/cardFees';
-import { getAdSpendBreakdown, toAdSpendReal } from '../lib/adTax';
+import { getAdSpendBreakdown, toAdSpendReal, getAdTaxRate } from '../lib/adTax';
 import { getPackagingCost } from '../lib/systemConfig';
 import { loadYearMonths } from '../lib/resumoAnualCalc';
 import { useErpRefresh } from '../lib/erpRefresh';
@@ -54,6 +54,7 @@ export default function ResumoAnual() {
         currentMonthStr,
         calculateCardFee,
         packagingCostFor: getPackagingCost,
+        adTaxRate: getAdTaxRate(),
       });
 
       const byMonth: MonthData[] = months.map((m, i) => ({

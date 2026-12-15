@@ -9,6 +9,7 @@ const allRows = <T = any>(mk: (from: number, to: number) => PromiseLike<{ data: 
 import { getTodayInBrazil, getYesterdayInBrazil, getLastMonthRangeInBrazil, getWeekRangeInBrazil } from '../lib/dateUtils';
 import { calculateCardFee } from '../lib/cardFees';
 import { toAdSpendReal } from '../lib/adTax';
+import { sumOperationalCosts } from '../lib/opCosts';
 import AdTaxBreakdown from '../components/AdTaxBreakdown';
 import {
   TrendingUp, DollarSign, CreditCard, Package, ShoppingCart,
@@ -204,18 +205,13 @@ export default function ResumoVendas() {
 
       const [{ data: opCostPayments }, { data: opCostsAll }, { data: opAvulsos }] = await Promise.all([
         supabase.from('operational_cost_payments').select('cost_id, amount_paid').eq('month', opMonthStr),
-        supabase.from('operational_costs').select('id, amount, is_active, created_at'),
+        supabase.from('operational_costs').select('id, amount, is_active, created_at, deactivated_at'),
         supabase.from('operational_costs_avulsos').select('amount').gte('date', `${opMonthStr}-01`).lte('date', opMonthEnd),
       ]);
       if (myId !== loadIdRef.current) return;
 
       const opPaymentsMap = new Map((opCostPayments || []).map(r => [r.cost_id, Number(r.amount_paid ?? 0)]));
-      const opTotalCosts = (opCostsAll || []).reduce((sum, c) => {
-        if (c.created_at && c.created_at.slice(0, 7) > opMonthStr) return sum;
-        if (c.is_active === false && opMonthStr >= opCurrentMonthStr) return sum;
-        if (opPaymentsMap.has(c.id)) return sum + opPaymentsMap.get(c.id)!;
-        return sum + Number(c.amount);
-      }, 0);
+      const opTotalCosts = sumOperationalCosts(opCostsAll || [], opPaymentsMap, opMonthStr, opCurrentMonthStr);
       const opAvulsosTotal = (opAvulsos || []).reduce((sum, r) => sum + Number(r.amount), 0);
       setMonthlyOpCost(opTotalCosts + opAvulsosTotal);
       setOpCostMonthStr(opMonthStr);
