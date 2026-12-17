@@ -37,7 +37,23 @@ const CAT = {
     { id: 'oc', name: 'Pulseira Oceano Preto', cost: 6 },
   ],
 };
+const CAT_FONE = { products: [...CAT.products, { id: 'fone', model: 'Fone Bluetooth', color: 'i12', category: 'acessorio', price: 0, cost: 10, current_stock: -1482 }, { id: 'fmax', model: 'Fone Bluetooth Max', color: 'Verde', price: 0, cost: 0, current_stock: 0 }], accessories: CAT.accessories };
 const tests = [
+  ['2.25.0: relógio do pedido já vem com o fone i12 de brinde (preço 0)', () => {
+    const r = plain(SO.orderToSale(SO.parseOrder(MSG), CAT_FONE, S));
+    assert.deepEqual(r.items.map((x) => [x.product_id, x.unit_price]), [['p2', 327], ['fone', 0]]);
+    assert.ok(/fone i12/.test(r.summary));
+  }],
+  ['2.25.0: fone não entra 2 vezes e sem cadastro não faz nada', () => {
+    const items = [{ product_id: 'fone', quantity: 1 }];
+    assert.equal(SO.addGiftEarbuds(items, CAT_FONE.products), false);
+    assert.equal(items.length, 1);
+    assert.equal(SO.addGiftEarbuds([], CAT.products), false);
+  }],
+  ['2.25.0: pedido só de pulseiras não leva fone', () => {
+    const r = plain(SO.orderToSale(SO.parseOrder('https://triumph-store.vercel.app/p/MI02-LI22'), CAT_FONE, S));
+    assert.ok(!r.items.some((x) => x.product_id === 'fone'));
+  }],
   ['lê os códigos do link', () => assert.deepEqual(plain(SO.parseOrder(MSG)), { watch: 'PR2', kit: ['MI02', 'LI22'], extras: [] })],
   ['mensagem sem link = null', () => assert.equal(SO.parseOrder('oi, quero o pro prata'), null)],
   ['Pro prata + pulseiras do tamanho grande', () => {

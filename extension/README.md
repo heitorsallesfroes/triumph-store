@@ -20,7 +20,7 @@ de etiqueta, sempre com o nome junto:
   `wa_labels`, `wa_contacts` e `wa_contact_labels`). Ficam só no nosso
   sistema e são a base dos follows e dos disparos.
 
-Versão atual: **2.24.0** (precisa do **Google Chrome 111 ou mais novo**)
+Versão atual: **2.25.0** (precisa do **Google Chrome 111 ou mais novo**)
 
 ---
 
@@ -802,6 +802,9 @@ guardada.
 ---
 
 ## O que mudou
+
+### 2.25.0 — 🎧 Fone i12 de brinde automático
+- Na "Nova venda desta conversa", todo relógio que entra (pelo pedido do site ou adicionado na busca) já traz junto o produto **Fone Bluetooth i12** com preço R$ 0, uma vez só. Se não quiser o fone numa venda, é só tirar no ✕.
 
 ### 2.24.0 — 💳 Cartão e parcelas no WhatsApp; lançar do número pessoal
 - "**gasto 45 farmácia c6**" / "**gasto 1200 tv 10x nubank**": o cartão (pelo nome ou pelas palavras cadastradas no ERP,

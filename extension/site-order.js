@@ -42,6 +42,20 @@
   const stems = (s) => fold(s).replace(/c\//g, ' ').split(/[^a-z0-9]+/).filter(Boolean).map((w) => (w.length >= 5 && /[ao]$/.test(w) ? w.slice(0, -1) : w));
   const sizesOf = (name) => (fold(name).match(/(?<!\d)\d{2}(?!\d)/g) || []);
 
+  // 2.25.0: fone Bluetooth i12 de brinde em toda venda de relógio (promoção fixa da loja).
+  // No ERP é o produto "Fone Bluetooth" cor "i12". Se não achar no cadastro, não faz nada.
+  function findGiftEarbuds(products) {
+    const list = (products || []).filter((p) => { const l = fold(`${p.model} ${p.color || ''}`); return /fone/.test(l) && /\bi12\b/.test(l); });
+    return list.find((p) => /bluetooth/.test(fold(p.model))) || list[0] || null;
+  }
+  // Põe o fone (preço 0) nos itens se ainda não estiver lá. true se colocou.
+  function addGiftEarbuds(items, products) {
+    const fone = findGiftEarbuds(products);
+    if (!fone || !Array.isArray(items) || items.some((x) => x.product_id === fone.id)) return false;
+    items.push({ product_id: fone.id, quantity: 1, unit_price: 0, unit_cost: Number(fone.cost) || 0 });
+    return true;
+  }
+
   const bandLabel = (code) => { const x = ITEMS[code]; return x ? `${x[0]} - ${x[1]}` : code; };
   const watchLabel = (code) => { const w = WATCHES[code]; return w ? `${w.nome} ${w.cor}` : code; };
 
@@ -85,14 +99,18 @@
   // Monta os itens da venda. catalog = { products, accessories } do ERP; search = TspSearch.
   // { items, accessories, manual, found:[texto], missing:[{ label, query }], summary }
   function orderToSale(order, catalog, search) {
-    const out = { items: [], accessories: [], manual: [], found: [], missing: [], summary: '' };
+    const out = { items: [], accessories: [], manual: [], found: [], missing: [], summary: '', gift: false };
     if (!order || !search) return out;
     const cat = catalog || {};
     const size = order.watch ? WATCHES[order.watch].size : null;
     if (order.watch) {
       const p = findProduct(cat.products, order.watch, search);
       // preço do site (cartão) quando o cadastro está sem preço
-      if (p) { out.items.push({ product_id: p.id, quantity: 1, unit_price: Number(p.price) || SITE_PRICE, unit_cost: Number(p.cost) || 0 }); out.found.push(watchLabel(order.watch)); }
+      if (p) {
+        out.items.push({ product_id: p.id, quantity: 1, unit_price: Number(p.price) || SITE_PRICE, unit_cost: Number(p.cost) || 0 });
+        out.found.push(watchLabel(order.watch));
+        if (addGiftEarbuds(out.items, cat.products)) { out.found.push('Fone Bluetooth i12 (brinde)'); out.gift = true; }
+      }
       else out.missing.push({ label: watchLabel(order.watch), query: WATCHES[order.watch].q });
     }
     [...order.kit, ...order.extras].forEach((code) => {
@@ -117,9 +135,10 @@
     if (order.watch) parts.push(watchLabel(order.watch));
     if (order.kit.length) parts.push(`kit: ${order.kit.map(bandLabel).join(' + ')}`);
     if (n) parts.push(`extras: ${order.extras.map(bandLabel).join(' + ')}`);
+    if (out.gift) parts.push('brinde: fone i12');
     out.summary = parts.join(' · ');
     return out;
   }
 
-  root.TspSiteOrder = { parseOrder, orderToSale, WATCHES, ITEMS };
+  root.TspSiteOrder = { parseOrder, orderToSale, findGiftEarbuds, addGiftEarbuds, WATCHES, ITEMS };
 })(typeof globalThis !== 'undefined' ? globalThis : this);

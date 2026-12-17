@@ -12678,6 +12678,8 @@
               if (ex) ex.quantity += 1;
               // 2.10.5: 1º produto com o valor da compra do 📈
               else f.items.push({ product_id: p.id, quantity: 1, unit_price: f.targetValue && !f.items.length ? f.targetValue : Number(p.price) || 0, unit_cost: Number(p.cost) || 0 });
+              // 2.25.0: relógio na venda → fone Bluetooth i12 de brinde (se ainda não estiver)
+              if (p.category === 'smartwatch' && globalThis.TspSiteOrder) globalThis.TspSiteOrder.addGiftEarbuds(f.items, cat.products);
               added();
             }));
           } else {
