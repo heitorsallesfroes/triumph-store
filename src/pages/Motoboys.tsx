@@ -1,7 +1,7 @@
 ﻿import { useEffect, useState } from 'react';
 import { supabase, Motoboy, MotoboyStats } from '../lib/supabase';
 import { getTodayInBrazil, getYesterdayInBrazil, getLastMonthRangeInBrazil, getWeekRangeInBrazil } from '../lib/dateUtils';
-import { Plus, Pencil, Trash2, X, Bike, TrendingUp, Trophy, DollarSign, Calendar, PlusCircle } from 'lucide-react';
+import { Plus, Pencil, Trash2, X, Bike, TrendingUp, Trophy, DollarSign, Calendar, PlusCircle, Eye } from 'lucide-react';
 import DatePicker from 'react-datepicker';
 import 'react-datepicker/dist/react-datepicker.css';
 import { ptBR } from 'date-fns/locale';
@@ -24,6 +24,8 @@ interface ExtraPayment {
   amount: number;
   description: string;
 }
+
+type DetalheRow = { kind: 'venda' | 'pequena' | 'avulso'; id: string; nome: string; local: string; valor: number; finalizada: string; vendida: string };
 
 export default function Motoboys() {
   const [motoboys, setMotoboys] = useState<Motoboy[]>([]);
@@ -48,6 +50,10 @@ export default function Motoboys() {
   const [formularioTexto, setFormularioTexto] = useState('');
   const [formularioLoading, setFormularioLoading] = useState(false);
   const [formularioCopiado, setFormularioCopiado] = useState(false);
+  // 👁 entregas que entraram na conta do período (Ranking)
+  const [detalhe, setDetalhe] = useState<{ id: string; name: string } | null>(null);
+  const [detalheRows, setDetalheRows] = useState<DetalheRow[]>([]);
+  const [detalheLoading, setDetalheLoading] = useState(false);
   const [lancarModal, setLancarModal] = useState<{ motoboyId: string; motoboyName: string } | null>(null);
   const [lancarDate, setLancarDate] = useState(getTodayInBrazil());
   const [lancarTexto, setLancarTexto] = useState('');
@@ -374,6 +380,56 @@ export default function Motoboys() {
   };
 
   const resetForm = () => { setFormData({ name: '' }); setEditingMotoboy(null); setShowForm(false); };
+
+  // Mesmo intervalo que o Ranking usa para o período escolhido (as vendas contam pelo dia em que foram FINALIZADAS).
+  const getPeriodRange = (): { start: string; end: string } | null => {
+    const today = getTodayInBrazil();
+    if (selectedPeriod === 'today') return { start: today, end: today };
+    if (selectedPeriod === 'yesterday') { const y = getYesterdayInBrazil(); return { start: y, end: y }; }
+    if (selectedPeriod === 'week') return { start: getWeekRangeInBrazil().start, end: today };
+    if (selectedPeriod === 'month') return { start: `${today.slice(0, 7)}-01`, end: today };
+    if (selectedPeriod === 'last_month') return getLastMonthRangeInBrazil();
+    if (selectedPeriod === 'custom') { if (!startDate) return null; const st = toDateStr(startDate); return { start: st, end: endDate ? toDateStr(endDate) : st }; }
+    return { start: '2000-01-01', end: today };
+  };
+
+  const abrirDetalhe = async (id: string, name: string) => {
+    const range = getPeriodRange();
+    if (!range) return;
+    setDetalhe({ id, name });
+    setDetalheRows([]);
+    setDetalheLoading(true);
+    try {
+      const startUTC = getDateUTCRange(range.start).startUTC;
+      const endUTC = getDateUTCRange(range.end).endUTC;
+      const [salesRes, smallRes, payRes] = await Promise.all([
+        supabase.from('sales').select('id, customer_name, sale_date, finalized_at, neighborhood, city, delivery_fee')
+          .eq('motoboy_id', id).eq('delivery_type', 'motoboy').in('status', ['finalizado', 'concluido'])
+          .gte('finalized_at', startUTC).lt('finalized_at', endUTC).order('finalized_at', { ascending: true }),
+        supabase.from('small_sales').select('id, description, created_at, neighborhood, city, delivery_fee')
+          .eq('motoboy_id', id).eq('delivery_type', 'motoboy')
+          .gte('created_at', startUTC).lt('created_at', endUTC).order('created_at', { ascending: true }),
+        supabase.from('motoboy_payments').select('id, date, amount, description')
+          .eq('motoboy_id', id).gte('date', range.start).lte('date', range.end).order('date', { ascending: true }),
+      ]);
+      const toBR = (iso: string) => new Date(iso).toLocaleDateString('en-CA', { timeZone: 'America/Sao_Paulo' });
+      const rows: DetalheRow[] = [
+        ...(salesRes.data || []).map(r => ({
+          kind: 'venda' as const, id: r.id, nome: r.customer_name || 'Cliente', local: [r.neighborhood, r.city].filter(Boolean).join(' / '),
+          valor: Number(r.delivery_fee || 0), finalizada: r.finalized_at ? toBR(r.finalized_at) : '', vendida: String(r.sale_date || '').slice(0, 10),
+        })),
+        ...(smallRes.data || []).map(r => ({
+          kind: 'pequena' as const, id: r.id, nome: r.description || 'Pequena venda', local: [r.neighborhood, r.city].filter(Boolean).join(' / '),
+          valor: Number(r.delivery_fee || 0), finalizada: toBR(r.created_at), vendida: toBR(r.created_at),
+        })),
+        ...(payRes.data || []).map(r => ({
+          kind: 'avulso' as const, id: r.id, nome: r.description || 'Pagamento avulso', local: '',
+          valor: Number(r.amount || 0), finalizada: String(r.date), vendida: String(r.date),
+        })),
+      ];
+      setDetalheRows(rows);
+    } catch (e) { console.error(e); } finally { setDetalheLoading(false); }
+  };
 
   const getDateUTCRange = (dateStr: string) => {
     const startUTC = dateStr + 'T03:00:00.000Z';
@@ -1002,6 +1058,12 @@ export default function Motoboys() {
                         {index + 1}
                       </div>
                       <span className="font-semibold">{stat.name}</span>
+                      {(deliveries > 0 || extra > 0) && (
+                        <button onClick={() => abrirDetalhe(stat.id, stat.name)} title="Ver as entregas que entraram na conta"
+                          className="p-1.5 rounded-lg text-gray-400 hover:text-orange-400 hover:bg-gray-800 transition-colors">
+                          <Eye size={16} />
+                        </button>
+                      )}
                     </div>
                     <div className="text-right">
                       <div className="text-gray-400 text-xs">{getPeriodLabel()}</div>
@@ -1047,6 +1109,59 @@ export default function Motoboys() {
           </div>
         </div>
       </div>
+      {detalhe && (() => {
+        const fmtD = (d: string) => (d ? `${d.slice(8, 10)}/${d.slice(5, 7)}` : '');
+        const entregas = detalheRows.filter(r => r.kind !== 'avulso');
+        const avulsos = detalheRows.filter(r => r.kind === 'avulso');
+        const totEnt = entregas.reduce((a, r) => a + r.valor, 0);
+        const totAv = avulsos.reduce((a, r) => a + r.valor, 0);
+        return (
+          <div className="fixed inset-0 bg-black/60 flex items-center justify-center z-50 p-4" onClick={() => setDetalhe(null)}>
+            <div className="bg-gray-800 rounded-xl border border-gray-700 w-full max-w-2xl max-h-[85vh] flex flex-col" onClick={e => e.stopPropagation()}>
+              <div className="px-5 py-4 border-b border-gray-700 flex items-center justify-between">
+                <div>
+                  <div className="font-bold flex items-center gap-2"><Eye size={18} className="text-orange-500" /> {detalhe.name} · {getPeriodLabel()}</div>
+                  <div className="text-xs text-gray-400 mt-0.5">Vendas contam pelo dia em que foram finalizadas</div>
+                </div>
+                <button onClick={() => setDetalhe(null)} className="p-1.5 rounded-lg hover:bg-gray-700"><X size={18} /></button>
+              </div>
+              <div className="overflow-y-auto p-4 space-y-1.5">
+                {detalheLoading ? <div className="text-center text-gray-400 py-8">Carregando…</div>
+                  : detalheRows.length === 0 ? <div className="text-center text-gray-400 py-8">Nenhuma entrega no período</div>
+                  : <>
+                    {entregas.map((r, i) => {
+                      const outroDia = r.kind === 'venda' && r.vendida && r.finalizada && r.vendida !== r.finalizada;
+                      return (
+                        <div key={r.id} className={`flex items-center justify-between gap-3 rounded-lg px-3 py-2 border ${outroDia ? 'border-yellow-500/50 bg-yellow-500/10' : 'border-gray-700 bg-gray-900'}`}>
+                          <div className="min-w-0">
+                            <div className="text-sm font-medium truncate">{i + 1}. {r.nome}{r.kind === 'pequena' && <span className="ml-2 text-xs text-gray-400">(pequena venda)</span>}</div>
+                            <div className="text-xs text-gray-400 truncate">
+                              {r.local || 'sem bairro'} · finalizada {fmtD(r.finalizada)}
+                              {outroDia && <span className="text-yellow-400"> · vendida em {fmtD(r.vendida)}</span>}
+                            </div>
+                          </div>
+                          <div className="text-orange-400 text-sm font-semibold whitespace-nowrap">R$ {r.valor.toFixed(2)}</div>
+                        </div>
+                      );
+                    })}
+                    {avulsos.length > 0 && <div className="text-xs text-gray-400 pt-3 pb-1">Pagamentos avulsos</div>}
+                    {avulsos.map(r => (
+                      <div key={r.id} className="flex items-center justify-between gap-3 rounded-lg px-3 py-2 border border-gray-700 bg-gray-900">
+                        <div className="min-w-0"><div className="text-sm truncate">{r.nome}</div><div className="text-xs text-gray-400">{fmtD(r.finalizada)}</div></div>
+                        <div className="text-blue-400 text-sm font-semibold whitespace-nowrap">R$ {r.valor.toFixed(2)}</div>
+                      </div>
+                    ))}
+                  </>}
+              </div>
+              <div className="px-5 py-3 border-t border-gray-700 flex flex-wrap gap-x-6 gap-y-1 text-sm">
+                <span>{entregas.length} entregas · <span className="text-orange-400 font-semibold">R$ {totEnt.toFixed(2)}</span></span>
+                {totAv > 0 && <span>Avulsos · <span className="text-blue-400 font-semibold">R$ {totAv.toFixed(2)}</span></span>}
+                <span className="ml-auto">Total · <span className="text-green-400 font-bold">R$ {(totEnt + totAv).toFixed(2)}</span></span>
+              </div>
+            </div>
+          </div>
+        );
+      })()}
     </div>
   );
 }
