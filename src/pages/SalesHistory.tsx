@@ -42,6 +42,7 @@ const PAYMENT_FILTER_LABELS: Record<string, string> = {
   debit_card: 'Débito',
   credit_card: 'Crédito',
   payment_link: 'Link de Pagamento',
+  outros: 'Outros',
 };
 
 const DELIVERY_CONFIG: Record<string, { label: string; icon: React.ElementType; color: string; bg: string }> = {
@@ -1573,6 +1574,7 @@ function translatePayment(method: string): string {
     payment_link: 'Link de Pagamento',
     debito: 'Débito',
     credito: 'Crédito até 10x sem juros',
+    outros: 'Outros',
   };
   return map[method?.toLowerCase()] ?? method;
 }
